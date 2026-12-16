@@ -1,3 +1,4 @@
-numpy>=1.24
-fastapi>=0.110
-uvicorn>=0.27
+# 本机验证环境: Python 3.13.12 / Windows; 固定版本以保证基线数字可复现
+numpy==2.5.5
+fastapi==0.168.1
+uvicorn==0.57.0
