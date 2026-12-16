@@ -1,0 +1,120 @@
+{
+  "generator": "scripts/gen_data.py --seed 20260101",
+  "report_script": "scripts/data_report.py",
+  "files_rows": {
+    "users.csv": 320,
+    "items.csv": 60,
+    "social.csv": 971,
+    "interactions.csv": 5290,
+    "texts.csv": 900,
+    "context.csv": 5290
+  },
+  "D1_interactions": {
+    "rows": 5290,
+    "users": 320,
+    "items": 60,
+    "interaction_density": 0.2755,
+    "noise_rows": 264,
+    "noise_rate_pct": 4.99,
+    "actions": {
+      "click": 3987,
+      "collect": 1303
+    },
+    "dwell_sec": {
+      "min": 5,
+      "mean": 153.4,
+      "median": 154.0,
+      "max": 300
+    },
+    "interactions_per_user": {
+      "min": 0,
+      "mean": 16.5,
+      "median": 11.0,
+      "max": 60,
+      "cold_users_lt3": 10,
+      "power_users_all60": 10
+    }
+  },
+  "D2_texts": {
+    "rows": 900,
+    "label_dist": {
+      "abuse": {
+        "n": 170,
+        "pct": 18.89
+      },
+      "ad": {
+        "n": 190,
+        "pct": 21.11
+      },
+      "normal": {
+        "n": 400,
+        "pct": 44.44
+      },
+      "privacy": {
+        "n": 140,
+        "pct": 15.56
+      }
+    },
+    "label_source": {
+      "groupA": 824,
+      "groupB": 76
+    },
+    "group_b_rows": 76,
+    "group_b_ratio_pct": 8.44,
+    "design_agreement_pct": 91.56,
+    "rule_reference_agreement": {
+      "overall_pct": 91.56,
+      "by_label": {
+        "abuse": {
+          "n": 170,
+          "agree": 153,
+          "agree_pct": 90.0
+        },
+        "ad": {
+          "n": 190,
+          "agree": 173,
+          "agree_pct": 91.05
+        },
+        "normal": {
+          "n": 400,
+          "agree": 369,
+          "agree_pct": 92.25
+        },
+        "privacy": {
+          "n": 140,
+          "agree": 129,
+          "agree_pct": 92.14
+        }
+      }
+    },
+    "consistent_definition": "groupA 为第一标注组(设计一致); groupB 占 8% 由第二标注组给出, 其文本模板取自其他类别而标签保持原类, 属设计噪声; 标注一致性设计口径 = 1 - groupB 占比 = 92.0%, 另给规则参照一致率作交叉核对。"
+  },
+  "D3_social": {
+    "edges": 971,
+    "users_with_edge": 320,
+    "isolated_users": 0,
+    "avg_degree": 6.07,
+    "weight": {
+      "min": 0.3,
+      "mean": 0.646,
+      "max": 0.999
+    }
+  },
+  "D4_context": {
+    "rows": 5290,
+    "columns": [
+      "user_id",
+      "item_id",
+      "hour",
+      "device",
+      "is_evening"
+    ],
+    "devices": {
+      "ios": 1799,
+      "android": 1445,
+      "web": 2046
+    },
+    "evening_ratio_pct": 25.2,
+    "note": "原字段 is_weekend 名实不符(取值 hour>=18 为晚间), 已正名为 is_evening。"
+  }
+}
