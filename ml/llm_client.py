@@ -81,9 +81,16 @@ class LLMClient:
         if "解释生成器" in system:
             m = re.search(r"依据: (.+)$", text)
             return f"因为你关注{m.group(1) if m else '相关内容'}，所以为你推荐。"
-        label = "ad" if re.search(r"微信|代写|刷单|返利|代理", text) else \
-                "abuse" if re.search(r"脑子|笑死|滚|丢人|配", text) else \
-                "privacy" if re.search(r"身份证|手机号|住址|钥匙", text) else "normal"
+        # 规则判定顺序与关键词: 隐私与广告优先, 辱骂去掉单字"配"
+        # （原规则含单字"配"且排在 privacy 之前, 把"钥匙我配了一把"误判为 abuse）。
+        if re.search(r"微信|代写|刷单|返利|代理|包过|低价出售", text):
+            label = "ad"
+        elif re.search(r"身份证|手机号|住址|钥匙", text):
+            label = "privacy"
+        elif re.search(r"脑子|笑死|滚|丢人|没上过学|不配", text):
+            label = "abuse"
+        else:
+            label = "normal"
         return json.dumps({"label": label, "confidence": 0.62,
                            "evidence": EVIDENCE_PAT.search(text).group(0)
                            if EVIDENCE_PAT.search(text) else text[:8]})
