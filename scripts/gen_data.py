@@ -8,7 +8,7 @@
   interactions.csv  交互日志 D1(含 5% 误点噪声 is_noise)
   social.csv        社交关系 D3
   texts.csv         群消息语料 D2(4 类标签, 含 8% 标注噪声)
-  context.csv       情境特征(与 interactions 对齐)
+  context.csv       情境特征 D4(时段/设备/是否晚间, 与 interactions 对齐)
 
 设计要点: 文本用「共享话题 + 类别意图」拼接, 制造类间词汇重叠,
 避免简单词袋模型直接拿到满分; 交互量服从长尾分布, 从而存在冷启动用户。
@@ -144,8 +144,10 @@ def main():
     social = gen_social(rng, users)
     inter = gen_interactions(rng, users, items, social)
     texts = gen_texts(rng)
+    # D4 情境特征: hour 为时段, is_evening 表示是否晚间(hour>=18)。
+    # 原字段名为 is_weekend 但取值是 hour>=18, 名实不符, 现更正为 is_evening。
     ctx = [{"user_id": r["user_id"], "item_id": r["item_id"], "hour": r["hour"],
-            "device": r["device"], "is_weekend": int(r["hour"] >= 18)} for r in inter]
+            "device": r["device"], "is_evening": int(r["hour"] >= 18)} for r in inter]
     write_csv(f"{a.out}/users.csv", users)
     write_csv(f"{a.out}/items.csv", items)
     write_csv(f"{a.out}/social.csv", social)

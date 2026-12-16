@@ -1,4 +1,4 @@
-user_id,item_id,hour,device,is_weekend
+user_id,item_id,hour,device,is_evening
 u0004,i0057,0,ios,0
 u0185,i0006,2,android,0
 u0007,i0044,5,web,0
