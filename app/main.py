@@ -78,13 +78,22 @@ def recommend(user_id: str, k: int = 10):
     # 过滤掉该用户已经交互过的内容, 只保留未读候选
     # 原实现写成 R[i, j] > 0, 保留的恰好是已交互内容, 与注释相反。
     cand = [j for j in np.argsort(S[i])[::-1] if R[i, j] == 0][:k]
+    fallback = False
+    if not cand:
+        # 兜底: 重度用户已与全部内容交互, 无未读候选时按全站交互热度补足,
+        # 响应中显式标记 fallback, 避免静默返回空列表。
+        fallback = True
+        pop = R.sum(axis=0)
+        cand = [int(j) for j in np.argsort(-pop, kind="stable")[:k]]
     items = {it["item_id"]: it for it in DATA["items"]}
     out = []
     for j in cand:
         it = items[f"i{j + 1:04d}"]
-        reason = f"与你关注方向相近的《{it['category']}》内容"
+        reason = ("全站热门内容（你已读完全部内容）" if fallback
+                  else f"与你关注方向相近的《{it['category']}》内容")
         out.append({"item_id": it["item_id"], "title": it["title"],
                     "category": it["category"], "score": round(float(S[i, j]), 4),
+                    "fallback": fallback,
                     "reason": ENGINE["llm"].explain(user_id, it["title"], reason)})
     ENGINE["cache"][ck] = out
     return JSONResponse(out)
