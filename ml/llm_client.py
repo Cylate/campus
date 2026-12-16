@@ -26,6 +26,8 @@ PROFILES = {
     "ollama": ("http://127.0.0.1:11434/v1", "qwen2.5:7b"),
 }
 
+VALID_LABELS = ("normal", "ad", "abuse", "privacy")
+
 # 各违规标签的触发词, 用于从原文定位可回溯的证据片段
 LABEL_KEYWORDS = {
     "ad": ("微信", "代写", "刷单", "返利", "代理", "包过", "低价出售", "私聊"),
@@ -107,10 +109,15 @@ class LLMClient:
         self.model = model or os.getenv("LLM_MODEL") or default_model
         self.api_key = api_key or os.getenv("LLM_API_KEY", "EMPTY")
         self.calls = 0
+        self.retries = 0        # 解析失败后的重试次数
+        self.fallbacks = 0      # 模型不可用降级到规则替身的次数
+        self.last_degraded = False
+        self.degrade_reason = ""
 
     # ---------- 低层 ----------
     def chat(self, messages, temperature=0.2, max_tokens=512):
         self.calls += 1
+        self.last_degraded = False
         if self.backend == "mock":
             return self._mock(messages)
         payload = {"model": self.model, "messages": messages,
@@ -118,9 +125,43 @@ class LLMClient:
         try:
             data = _post_json(f"{self.base_url}/chat/completions", payload, self.api_key)
             return data["choices"][0]["message"]["content"]
-        except (urllib.error.URLError, TimeoutError, KeyError, ValueError):
-            # 线上模型不可用时自动降级, 保证课堂演示不中断
+        except Exception as e:  # 网络/协议/响应结构异常均视为模型不可用
+            # 线上模型不可用时降级为离线规则替身: 显式标记并计数, 不再静默冒充模型输出
+            self.last_degraded = True
+            self.degrade_reason = f"{type(e).__name__}: {e}"
+            self.fallbacks += 1
             return self._mock(messages)
+
+    @staticmethod
+    def _parse_moderation(raw):
+        """解析并校验审核 JSON(兼容 ```json 围栏与前后缀说明); 不合法抛 ValueError。"""
+        if not isinstance(raw, str) or not raw.strip():
+            raise ValueError("empty completion")
+        s = raw.strip()
+        s = re.sub(r"^```(?:json)?\s*", "", s)
+        s = re.sub(r"\s*```$", "", s)
+        a, b = s.find("{"), s.rfind("}")
+        if a < 0 or b <= a:
+            raise ValueError("no json object found")
+        try:
+            obj = json.loads(s[a:b + 1])
+        except json.JSONDecodeError as e:
+            raise ValueError(f"invalid json: {e}") from e
+        if not isinstance(obj, dict):
+            raise ValueError("json root must be object")
+        label = str(obj.get("label", "")).strip().lower()
+        if label not in VALID_LABELS:
+            raise ValueError(f"invalid label {label!r}")
+        try:
+            conf = float(obj.get("confidence", 0.0))
+        except (TypeError, ValueError) as e:
+            raise ValueError("confidence must be a number") from e
+        if not 0.0 <= conf <= 1.0:
+            raise ValueError("confidence out of [0,1]")
+        evidence = obj.get("evidence", "")
+        if not isinstance(evidence, str):
+            raise ValueError("evidence must be a string")
+        return {"label": label, "confidence": round(conf, 4), "evidence": evidence}
 
     def _mock(self, messages):
         """离线替身: 用规则模拟结构化输出, 便于无 GPU 环境跑通。"""
@@ -143,23 +184,66 @@ class LLMClient:
         return json.dumps({"label": label, "confidence": 0.62, "evidence": ev})
 
     # ---------- 业务方法 ----------
-    def moderate(self, text):
-        """输出严格 JSON: label / confidence / evidence。"""
-        raw = self.chat([
-            {"role": "system", "content": "你是校园社群内容审核员, 只输出 JSON, "
-                                          "字段为 label(normal/ad/abuse/privacy), "
-                                          "confidence(0-1), evidence(原文片段)。"},
-            {"role": "user", "content": text},
-        ])
-        try:
-            obj = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
-        except (ValueError, json.JSONDecodeError):
-            obj = {"label": "normal", "confidence": 0.0, "evidence": ""}
+    def moderate(self, text, max_retries=2):
+        """审核单条文本, 返回可回溯的结构化 JSON。
+
+        输出字段: label / confidence / evidence / evidence_span / evidence_keyword /
+                  source(model|rule-mock|rule-fallback) / degraded / attempts
+        - 解析失败(非 JSON、字段缺失/越界)会携带错误信息重试, 最多 max_retries 次;
+        - 重试耗尽或模型不可用时降级到离线规则替身, 并显式标记 degraded=True,
+          不再静默按 normal/0.0 放行;
+        - 最终 evidence 由 locate_evidence 在原文定位, 保证 text[s:e]==evidence。
+        """
+        system = ("你是校园社群内容审核员, 只输出 JSON, 字段为 "
+                  "label(normal/ad/abuse/privacy), confidence(0-1), evidence(原文片段)。")
+        msgs = [{"role": "system", "content": system},
+                {"role": "user", "content": text}]
+        obj, last_err, attempts = None, "", 0
+        for attempt in range(max_retries + 1):
+            attempts = attempt + 1
+            raw = self.chat(msgs)
+            try:
+                obj = self._parse_moderation(raw)
+                break
+            except (ValueError, json.JSONDecodeError) as e:
+                last_err = str(e)
+                if attempt < max_retries:
+                    self.retries += 1
+                    msgs = [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": text},
+                        {"role": "assistant", "content": str(raw)},
+                        {"role": "user", "content": f"上面输出不是合法审核 JSON({last_err})。"
+                                                     "请只输出一个 JSON 对象，包含 label(normal/ad/abuse/privacy)、"
+                                                     "confidence(0~1)、evidence(原文片段)，不要多余文字。"},
+                    ]
+        rule_fallback = obj is None
+        if rule_fallback:
+            # 重试耗尽: 用离线规则兜底并标记降级, 避免违规内容被静默放行
+            rule = json.loads(self._mock([{"role": "system", "content": "审核员"},
+                                          {"role": "user", "content": text}]))
+            obj = {"label": rule["label"], "confidence": rule["confidence"],
+                   "evidence": rule.get("evidence", "")}
+            source, degraded = "rule-fallback", True
+        elif self.backend == "mock":
+            source, degraded = "rule-mock", False
+        elif self.last_degraded:
+            source, degraded = "rule-fallback", True
+        else:
+            source, degraded = "model", False
         # 证据以原文定位结果为准, 保证 evidence == text[start:end] 可回溯
-        ev, s, e, hit = locate_evidence(text, obj.get("label", "normal"))
-        obj["evidence"] = ev
-        obj["evidence_span"] = [s, e]
-        obj["evidence_keyword"] = hit
+        ev, s, e, hit = locate_evidence(text, obj["label"])
+        obj.update({
+            "evidence": ev,
+            "evidence_span": [s, e],
+            "evidence_keyword": hit,
+            "source": source,
+            "degraded": degraded,
+            "attempts": attempts,
+        })
+        if degraded:
+            obj["degrade_reason"] = (self.degrade_reason if self.last_degraded
+                                     else f"json_parse_failed: {last_err}")
         return obj
 
     def explain(self, user_id, item_title, reason):
