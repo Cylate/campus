@@ -26,7 +26,66 @@ PROFILES = {
     "ollama": ("http://127.0.0.1:11434/v1", "qwen2.5:7b"),
 }
 
-EVIDENCE_PAT = re.compile(r"[\u4e00-\u9fa5]{2,8}(?:资料|答案|微信|论文|宿舍|身份证|手机号|住址)")
+# 各违规标签的触发词, 用于从原文定位可回溯的证据片段
+LABEL_KEYWORDS = {
+    "ad": ("微信", "代写", "刷单", "返利", "代理", "包过", "低价出售", "私聊"),
+    "abuse": ("脑子", "笑死", "滚", "丢人", "没上过学", "不配"),
+    "privacy": ("身份证", "手机号", "住址", "钥匙"),
+}
+
+# 分句: 按中英文标点切为"短语 + 紧随标点", 证据取短语正文并去掉首尾标点/空白
+_CLAUSE_RE = re.compile(r"[^，,。；;！!？?\n]+[，,。；;！!？?\n]?")
+_TRIM = " \t，,。；;！!？?\n"
+
+
+def _clause_at(text, pos):
+    """返回包含 text[pos] 的分句 (片段, start, end), 满足 text[start:end] == 片段。"""
+    for m in _CLAUSE_RE.finditer(text):
+        if m.start() <= pos < m.end():
+            seg = m.group(0)
+            lead = len(seg) - len(seg.lstrip(_TRIM))
+            ev = seg.strip(_TRIM)
+            start = m.start() + lead
+            return ev, start, start + len(ev)
+    ev = text.strip(_TRIM)
+    start = len(text) - len(text.lstrip(_TRIM))
+    return (ev, start, start + len(ev)) if ev else ("", 0, 0)
+
+
+def locate_evidence(text, label):
+    """定位触发该标签的证据片段, 返回 (evidence, start, end, hit_keyword)。
+
+    约定:
+      - text[start:end] == evidence 恒成立, 证据必定能在原文中按位置回溯;
+      - 非 normal: 取覆盖最早命中触发词的最短分句, 命中不到词时退回首个分句;
+      - normal: 返回原文首个分句(实际审过的片段), 不再返回空串;
+      - hit_keyword 为命中的触发词, 未命中为 None, 可用于统计证据命中覆盖率。
+    """
+    best_pos, hit = -1, None
+    for kw in LABEL_KEYWORDS.get(label, ()):
+        p = text.find(kw)
+        if p >= 0 and (hit is None or p < best_pos):
+            best_pos, hit = p, kw
+    if hit is not None:
+        ev, s, e = _clause_at(text, best_pos)
+        if ev and hit in ev and text[s:e] == ev:
+            return ev, s, e, hit
+        p = text.find(hit)
+        return hit, p, p + len(hit), hit
+    m = _CLAUSE_RE.search(text)
+    if m:
+        seg = m.group(0)
+        lead = len(seg) - len(seg.lstrip(_TRIM))
+        ev = seg.strip(_TRIM)
+        s = m.start() + lead
+        if ev:
+            return ev, s, s + len(ev), None
+    return text, 0, len(text), None
+
+
+def extract_evidence(text, label):
+    """兼容旧调用: 只返回证据片段字符串, 片段必为原文子串。"""
+    return locate_evidence(text, label)[0]
 
 
 def _post_json(url, payload, api_key, timeout=30):
@@ -36,17 +95,6 @@ def _post_json(url, payload, api_key, timeout=30):
                  "Authorization": f"Bearer {api_key}"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8"))
-
-
-def extract_evidence(text, label):
-    """从原文中抽取出触发该标签的证据片段。
-
-    审核结果必须可回溯: 返回的片段要真的出现在原文里, 且尽量覆盖命中词。
-    """
-    if label == "normal":
-        return ""
-    # 抽证据: 命中关键词所在的连续片段
-    return text[:12]
 
 
 class LLMClient:
@@ -91,9 +139,8 @@ class LLMClient:
             label = "abuse"
         else:
             label = "normal"
-        return json.dumps({"label": label, "confidence": 0.62,
-                           "evidence": EVIDENCE_PAT.search(text).group(0)
-                           if EVIDENCE_PAT.search(text) else text[:8]})
+        ev = locate_evidence(text, label)[0]
+        return json.dumps({"label": label, "confidence": 0.62, "evidence": ev})
 
     # ---------- 业务方法 ----------
     def moderate(self, text):
@@ -108,7 +155,11 @@ class LLMClient:
             obj = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
         except (ValueError, json.JSONDecodeError):
             obj = {"label": "normal", "confidence": 0.0, "evidence": ""}
-        obj["evidence"] = extract_evidence(text, obj.get("label", "normal"))
+        # 证据以原文定位结果为准, 保证 evidence == text[start:end] 可回溯
+        ev, s, e, hit = locate_evidence(text, obj.get("label", "normal"))
+        obj["evidence"] = ev
+        obj["evidence_span"] = [s, e]
+        obj["evidence_keyword"] = hit
         return obj
 
     def explain(self, user_id, item_title, reason):
