@@ -158,9 +158,11 @@ def evaluate_config(X, y, folds, params, cfg_id, source):
     }
 
 
-def select_one_se(records):
-    """1-SE 选参: 在最佳均值 - 1×标准误 的候选集里，优先 l2 最大(正则最强)，
-    其次尾段损失波动最小，再比均值与更小的学习率。"""
+def select_one_se(records, stable_tail=0.01):
+    """1-SE 选参: 最佳均值 - 1×标准误 以内的配置视为同水平；
+    在其中先要求收敛稳定(尾 50 轮损失 std ≤ stable_tail，排除振荡组与正则项主导的组)，
+    再按「训练轮数最少(成本最低) → 尾段损失更稳 → l2 更大 → lr 更小 → 均值更高」
+    选出一组，而不是对均值做 argmax。"""
     valid = [r for r in records if not r["diverged"]]
     best = max(valid, key=lambda r: (r["cv"]["macro_f1_mean"],
                                      -r["cv"]["macro_f1_std"]))
@@ -168,26 +170,37 @@ def select_one_se(records):
     se = best["cv"]["macro_f1_std"] / math.sqrt(k)
     thr = best["cv"]["macro_f1_mean"] - se
     cands = [r for r in valid if r["cv"]["macro_f1_mean"] >= thr - 1e-9]
+    stable = [r for r in cands
+              if (r["cv"]["tail_loss_std_mean"] or 1e9) <= stable_tail]
+    pool = stable or cands
 
     def key(r):
         tail = r["cv"]["tail_loss_std_mean"]
-        return (r["params"]["l2"], -(tail if tail is not None else 1e9),
-                r["cv"]["macro_f1_mean"], -r["params"]["lr"])
+        return (-r["params"]["epochs"],
+                -(tail if tail is not None else 1e9),
+                r["params"]["l2"], -r["params"]["lr"],
+                r["cv"]["macro_f1_mean"])
 
-    chosen = max(cands, key=key)
+    chosen = max(pool, key=key)
     return {
         "rule": "1-SE: 候选 = valid 且 mean >= best_mean - best_std/sqrt(k); "
-                "在候选内优先 l2 最大, 其次尾 50 轮损失 std 最小, 再比均值与更小 lr",
+                f"再取收敛稳定子集(尾 50 轮损失 std <= {stable_tail}); "
+                "按 训练轮数最少 -> 尾段损失 std 最小 -> l2 更大 -> lr 更小 -> 均值更高 选出一组",
         "k": k,
+        "stable_tail_threshold": stable_tail,
         "best_id": best["id"], "best_params": best["params"],
         "best_mean": best["cv"]["macro_f1_mean"],
         "best_std": best["cv"]["macro_f1_std"],
+        "best_sec": best["sec"],
         "se": _r(se, 5), "threshold": _r(thr),
         "n_candidates": len(cands),
         "candidate_ids": [r["id"] for r in cands],
+        "n_stable_candidates": len(stable),
         "chosen_id": chosen["id"], "chosen_params": chosen["params"],
         "chosen_mean": chosen["cv"]["macro_f1_mean"],
         "chosen_std": chosen["cv"]["macro_f1_std"],
+        "chosen_epochs": chosen["params"]["epochs"],
+        "chosen_sec": chosen["sec"],
     }
 
 
@@ -322,7 +335,7 @@ def render_heatmap_svg(records, grid_lr, grid_l2, chosen, best, out_path, epochs
          "<desc>行=学习率, 列=L2 系数, 数值=5 折 Macro-F1 均值</desc>",
          f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
          f'<text x="64" y="30" font-family="{FONT}" font-size="17" font-weight="500" fill="#111827">网格搜索：5 折 Macro-F1 均值（epochs={epochs}）</text>',
-         f'<text x="64" y="50" font-family="{FONT}" font-size="11" fill="#6b7280">行 = 学习率 lr，列 = L2 系数；颜色越深分数越高，粗框标出「选用」与「均值最高」</text>']
+         f'<text x="64" y="50" font-family="{FONT}" font-size="11" fill="#6b7280">行 = 学习率 lr，列 = L2 系数；颜色越深分数越高，粗框标出均值最高组（选用组来自随机搜索，不在网格内）</text>']
     for ci, l2 in enumerate(grid_l2):
         cx = x0 + ci * cw + cw / 2
         s.append(f'<text x="{cx:.1f}" y="{y_top_cells - 14}" text-anchor="middle" font-family="{FONT}" font-size="12" fill="#1f2937">l2={l2:g}</text>')
@@ -403,6 +416,11 @@ def write_report(records, grid_lr, grid_l2, epochs, selection, holdout, out_path
 
     # 单折最高 vs 5 折均值: 具体展示「某折最高并不等于泛化最好」
     fold0_best = max(valid, key=lambda r: (r["folds"][0]["macro_f1"], -r["cv"]["macro_f1_std"]))
+    # 与最高均值并列的配置数（收敛平台）
+    tied = [r for r in valid
+            if abs(r["cv"]["macro_f1_mean"] - best["cv"]["macro_f1_mean"]) < 1e-9]
+    n_tied_grid = sum(1 for r in tied if r["source"] == "grid")
+    n_tied_rand = len(tied) - n_tied_grid
     # 振荡区统计
     unstable = [r for r in valid if (r["cv"]["tail_loss_std_mean"] or 0) > 0.05]
     stable = [r for r in valid if (r["cv"]["tail_loss_std_mean"] or 0) <= 0.05]
@@ -421,7 +439,7 @@ def write_report(records, grid_lr, grid_l2, epochs, selection, holdout, out_path
         "## 2. 收敛行为：先看损失再谈分数", "",
         "搜索最重要的发现不是某个分数，而是**默认学习率区间的损失是发散的**："
         "该实现的梯度按样本**求和**而非取平均，有效步长被样本数放大，`lr=0.2/0.5` 时损失从 1.386 一路震荡到 40~3450，"
-        "所谓“全批量梯度下降”并未收敛。只有 `lr ≤ 0.01` 的配置才真正单调收敛（末轮损失 0.3~0.5）。", "",
+        "所谓“全批量梯度下降”并未收敛。只有 `lr ≤ 0.01` 的配置才真正单调收敛（交叉熵部分降到 0.3 左右；l2 较大时总损失因正则项略高）。", "",
         "| 类别 | 配置数 | 5 折 Macro-F1 均值范围 | 尾 50 轮损失 std | 说明 |", "|---|---|---|---|---|",
         f"| 收敛区（尾段 std ≤ 0.05） | {len(stable)} | {min(r['cv']['macro_f1_mean'] for r in stable):.4f} ~ {max(r['cv']['macro_f1_mean'] for r in stable):.4f} | ≤ 0.05 | 损失平滑降到 0.3 左右 |",
         f"| 振荡区（尾段 std > 0.05） | {len(unstable)} | {min(r['cv']['macro_f1_mean'] for r in unstable):.4f} ~ {max(r['cv']['macro_f1_mean'] for r in unstable):.4f} | 0.05 ~ {max(r['cv']['tail_loss_std_mean'] for r in unstable):.1f} | 损失不降反升，分数随初始化/轮数抖动 |", "",
@@ -429,31 +447,33 @@ def write_report(records, grid_lr, grid_l2, epochs, selection, holdout, out_path
         f"不是特征不行，而是步长发散。在基线同一划分（seed=7，675/225）上，默认参数仅得 Macro-F1 {holdout['baseline_default']['macro_f1']}，"
         f"而选用参数可达 {holdout['chosen']['macro_f1']}（与 NB 的 {holdout['reference_nb']} 持平）。", "",
         "![逻辑回归收敛曲线](figures/lr_convergence.svg)", "",
-        "*图 1：5 折平均训练损失。选用配置单调收敛到 0.3 附近；`lr=0.05` 出现持续振荡；`lr=0.01` 收敛但偏慢。*", "",
+        "*图 1：5 折平均训练损失。选用配置与均值最高配置均单调收敛到 0.3 附近；`lr=0.05` 出现持续振荡；`lr=0.01` 收敛但偏慢。*", "",
         "## 3. 网格搜索结果", "",
     ]
     md += _table(grid_recs, chosen_id, best_id)
     md += ["", "![网格搜索热力图](figures/lr_grid_heatmap.svg)", "",
-           "*图 2：网格 5 折 Macro-F1 均值热力图（部分低分行被省略在表外仍全部记入 `logs/lr_search.json`）。*", "",
+           "*图 2：行=学习率 lr，列=L2 系数；色深表示 5 折 Macro-F1 均值，粗框标出均值最高组（选用组来自随机搜索，不在网格内）。*", "",
            "## 4. 随机搜索结果", ""]
     md += _table(rand_recs, chosen_id, best_id)
     md += [
-        "", "## 5. 1-SE 选参：为什么最终选的不是「均值最高那组」", "",
-        f"- 均值最高：`{best_id}`（lr={best['params']['lr']:g}, l2={best['params']['l2']:g}, epochs={best['params']['epochs']}），"
+        "",         "## 5. 1-SE 选参：为什么最终选的不是「均值最高那组」", "",
+        f"- 均值最高：`{best_id}`（lr={best['params']['lr']:g}, l2={best['params']['l2']:g}, epochs={best['params']['epochs']}，耗时 {best['sec']}s），"
         f"CV Macro-F1 = **{selection['best_mean']:.4f} ± {selection['best_std']:.4f}**，标准误 SE = {selection['se']:.4f}；",
-        f"- 1-SE 阈值 = {selection['best_mean']:.4f} − {selection['se']:.4f} = **{selection['threshold']:.4f}**，"
-        f"落入候选集的配置共 {selection['n_candidates']} 组（`{', '.join(selection['candidate_ids'])}`）；",
-        f"- 候选内按「l2 最大（正则化最强）→ 尾段损失波动最小 → 均值更高 → lr 更小」排序，"
-        f"最终选用 `{chosen_id}`（lr={chosen['params']['lr']:g}, l2={chosen['params']['l2']:g}, epochs={chosen['params']['epochs']}），"
+        f"- 1-SE 下限 = {selection['best_mean']:.4f} − {selection['se']:.4f} = **{selection['threshold']:.4f}**，"
+        f"落入候选集的配置共 {selection['n_candidates']} 组；其中尾 50 轮损失 std ≤ {selection['stable_tail_threshold']} 的稳定子集 {selection['n_stable_candidates']} 组"
+        "（先剔除在最优平台附近、但损失仍在振荡或主要被正则项抬高的组）；",
+        f"- 稳定子集内按「训练轮数最少（成本最低）→ 尾段损失更稳 → l2 更大 → lr 更小」选出一组："
+        f"`{chosen_id}`（lr={chosen['params']['lr']:g}, l2={chosen['params']['l2']:g}, epochs={chosen['params']['epochs']}，耗时 {chosen['sec']}s），"
         f"CV Macro-F1 = **{chosen['cv']['macro_f1_mean']:.4f} ± {chosen['cv']['macro_f1_std']:.4f}**，尾段损失 std = {chosen['cv']['tail_loss_std_mean']}。", "",
-        "为什么不能直接取均值最高的那组？", "",
-        f"1. **最高分不唯一，并列很多**：收敛区里多个配置的 5 折均值都落在 {selection['best_mean']:.4f}（同一份预测、同一折划分），"
-        "argmax 只是按网格顺序碰巧落在某组，换一个顺序答案就变；此时需要第二判据（正则化强度、稳定性）。",
-        f"2. **单折/单次划分的最高分只是噪声**：例如 `{fold0_best['id']}`（lr={fold0_best['params']['lr']:g}, l2={fold0_best['params']['l2']:g}, epochs={fold0_best['params']['epochs']}）"
-        f"在第 1 折拿到 {fold0_best['folds'][0]['macro_f1']:.4f}（单折最高），但 5 折均值只有 {fold0_best['cv']['macro_f1_mean']:.4f} ± {fold0_best['cv']['macro_f1_std']:.4f}，"
-        f"尾段损失 std = {fold0_best['cv']['tail_loss_std_mean']}，明显不如选用组稳定。",
-        f"3. **正则化与可复现性**：选用组 l2={chosen['params']['l2']:g} 是 1-SE 候选里正则化最强的，"
-        "权重约束更强、对特征尺度与训练轮数不敏感；均值与最高组同处一个标准误内，差异（≤ SE）不足以说明谁更好。", "",
+        "为什么不直接取均值 argmax？", "",
+        f"1. **最高分是一个平台，不是唯一的一组**：与 `{best_id}` 同为 {selection['best_mean']:.4f} 的配置共 {len(tied)} 组"
+        f"（网格 {n_tied_grid} 组 + 随机 {n_tied_rand} 组）。这些收敛配置给出的测试预测几乎一致，argmax 落在谁身上只取决于遍历顺序，"
+        "因此必须引入第二判据（训练成本、收敛稳定性、正则化），而不是把单点分数当作唯一依据。",
+        f"2. **换一个评估口径，「最高分」就换人**：例如 `{fold0_best['id']}`（lr={fold0_best['params']['lr']:g}, l2={fold0_best['params']['l2']:g}, epochs={fold0_best['params']['epochs']}）"
+        f"在第 1 折上拿到 {fold0_best['folds'][0]['macro_f1']:.4f}（全部配置单折最高），但 5 折均值只有 {fold0_best['cv']['macro_f1_mean']:.4f} ± {fold0_best['cv']['macro_f1_std']:.4f}，"
+        f"尾段损失 std = {fold0_best['cv']['tail_loss_std_mean']}；若只看单折或单次留出划分就会选错。",
+        f"3. **同等分数下训练成本可以差一倍**：选用组 `{chosen_id}` 只用 {chosen['params']['epochs']} 轮（{chosen['sec']}s）就达到与 {best['params']['epochs']} 轮的 `{best_id}`（{best['sec']}s）相同的 CV 分数与同样平稳的尾段损失；"
+        "在 1-SE 平台内优先低成本、更稳的配置，是比「挑最高分」更可复现的工程决策。", "",
         "## 6. 基线同款留出划分上的对照", "",
         "| 配置 | lr | l2 | epochs | 留出 Macro-F1 | 留出 Accuracy | 末轮损失 |", "|---|---|---|---|---|---|---|",
     ]

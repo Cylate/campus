@@ -56,23 +56,27 @@ class TestSearchUtils(unittest.TestCase):
             self.assertLessEqual(p["l2"], 0.5)
             self.assertIn(p["epochs"], (200, 400, 800))
 
-    def test_one_se_chooses_regularized_not_argmax(self):
-        def rec(cid, lr, l2, mean, std, tail, diverged=False):
-            return {"id": cid, "diverged": diverged,
-                    "params": {"lr": lr, "l2": l2, "epochs": 400},
+    def test_one_se_prefers_stable_cheap_not_argmax(self):
+        def rec(cid, lr, l2, mean, std, tail, epochs=400, sec=1.0, diverged=False):
+            return {"id": cid, "diverged": diverged, "sec": sec,
+                    "params": {"lr": lr, "l2": l2, "epochs": epochs},
                     "cv": {"k": 5, "macro_f1_mean": mean, "macro_f1_std": std,
                            "tail_loss_std_mean": tail}}
 
         records = [
-            rec("best", 0.002, 0.0, 0.9000, 0.0200, 0.001),
-            rec("simpler", 0.002, 0.1, 0.8950, 0.0100, 0.002),
-            rec("too_low", 0.5, 0.2, 0.8000, 0.0500, 0.10),
+            rec("best", 0.002, 0.0, 0.9000, 0.0200, 0.001, epochs=400, sec=0.8),
+            rec("faster", 0.002, 0.001, 0.8960, 0.0120, 0.0005, epochs=200, sec=0.4),
+            rec("unstable_cheap", 0.2, 0.0, 0.8980, 0.0150, 0.5000, epochs=100, sec=0.2),
+            rec("too_low", 0.5, 0.2, 0.8000, 0.0500, 0.0001, epochs=100, sec=0.2),
             rec("diverged", 0.002, 0.3, 0.9999, 0.0, None, diverged=True),
         ]
         sel = E.select_one_se(records)
         self.assertEqual(sel["best_id"], "best")
         self.assertAlmostEqual(sel["se"], 0.02 / math.sqrt(5), places=4)
-        self.assertEqual(sel["chosen_id"], "simpler")  # 1-SE 内 l2 更大者胜出
+        # 1-SE 候选内剔除振荡的 unstable_cheap，再取训练轮数最少的 faster，而非 argmax
+        self.assertEqual(sel["n_candidates"], 3)
+        self.assertEqual(sel["n_stable_candidates"], 2)
+        self.assertEqual(sel["chosen_id"], "faster")
         self.assertNotIn("diverged", sel["candidate_ids"])
         self.assertNotIn("too_low", sel["candidate_ids"])
 
