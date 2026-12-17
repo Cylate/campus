@@ -33,8 +33,17 @@ class LogisticRegression:
         self.w_ = np.zeros((d, self.n_cls_))
         self.b_ = np.zeros(self.n_cls_)
         Y = _onehot(y, self.n_cls_)
+        rows = np.arange(n)
+        # 逐轮损失, 供超参数搜索绘制收敛曲线; 数值发散时记录到 NaN 为止
+        self.loss_curve_, self.diverged_ = [], False
         for _ in range(self.epochs):
             P = _softmax(X @ self.w_ + self.b_)
+            loss = (-np.log(P[rows, y] + 1e-12).mean()
+                    + 0.5 * self.l2 * float((self.w_ ** 2).sum()))
+            self.loss_curve_.append(float(loss))
+            if not np.isfinite(loss):
+                self.diverged_ = True
+                break
             err = P - Y
             # 权重衰减项保证参数不会无限增长
             self.w_ -= self.lr * (X.T @ err + self.l2 * self.w_)
