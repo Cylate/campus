@@ -1,0 +1,248 @@
+{
+  "script": "scripts/exp_lr_search.py",
+  "folds": 5,
+  "fold_seed": 20260101,
+  "random_seed": 2026,
+  "selection": {
+    "rule": "1-SE: 候选 = valid 且 mean >= best_mean - best_std/sqrt(k); 再取收敛稳定子集(尾 50 轮损失 std <= 0.01); 按 训练轮数最少 -> 尾段损失 std 最小 -> l2 更大 -> lr 更小 -> 均值更高 选出一组",
+    "k": 5,
+    "stable_tail_threshold": 0.01,
+    "best_id": "G01",
+    "best_params": {
+      "lr": 0.0005,
+      "l2": 0.0,
+      "epochs": 400
+    },
+    "best_mean": 0.9086,
+    "best_std": 0.0122,
+    "best_sec": 0.8,
+    "se": 0.00546,
+    "threshold": 0.9031,
+    "n_candidates": 22,
+    "candidate_ids": [
+      "G01",
+      "G02",
+      "G03",
+      "G04",
+      "G05",
+      "G06",
+      "G07",
+      "G08",
+      "R01",
+      "R02",
+      "R03",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R12",
+      "R13",
+      "R15",
+      "R16",
+      "R18",
+      "R19",
+      "R20"
+    ],
+    "n_stable_candidates": 15,
+    "chosen_id": "R20",
+    "chosen_params": {
+      "lr": 0.0027,
+      "l2": 0.001454,
+      "epochs": 200
+    },
+    "chosen_mean": 0.9086,
+    "chosen_std": 0.0122,
+    "chosen_epochs": 200,
+    "chosen_sec": 0.53
+  },
+  "holdout": {
+    "baseline_default": {
+      "params": {
+        "lr": 0.2,
+        "l2": 0.01,
+        "epochs": 400
+      },
+      "n_train": 675,
+      "n_test": 225,
+      "accuracy": 0.8489,
+      "macro_f1": 0.8275,
+      "final_loss": 40.721,
+      "tail_loss_std": 12.59286,
+      "diverged": false
+    },
+    "chosen": {
+      "params": {
+        "lr": 0.0027,
+        "l2": 0.001454,
+        "epochs": 200
+      },
+      "n_train": 675,
+      "n_test": 225,
+      "accuracy": 0.9111,
+      "macro_f1": 0.8999,
+      "final_loss": 0.3185,
+      "tail_loss_std": 0.00019,
+      "diverged": false
+    },
+    "best": {
+      "params": {
+        "lr": 0.0005,
+        "l2": 0.0,
+        "epochs": 400
+      },
+      "n_train": 675,
+      "n_test": 225,
+      "accuracy": 0.9111,
+      "macro_f1": 0.8999,
+      "final_loss": 0.3007,
+      "tail_loss_std": 0.00024,
+      "diverged": false
+    },
+    "reference": {
+      "nb": 0.8999,
+      "knn5": 0.8903
+    },
+    "reference_nb": 0.8999,
+    "reference_knn5": 0.8903
+  },
+  "grid_top5": [
+    {
+      "id": "G01",
+      "lr": 0.0005,
+      "l2": 0.0,
+      "epochs": 400,
+      "k": 5,
+      "macro_f1_mean": 0.9086,
+      "macro_f1_std": 0.0122,
+      "macro_f1_se": 0.00545,
+      "accuracy_mean": 0.9156,
+      "final_loss_mean": 0.3117,
+      "tail_loss_std_mean": 0.00021
+    },
+    {
+      "id": "G02",
+      "lr": 0.0005,
+      "l2": 0.001,
+      "epochs": 400,
+      "k": 5,
+      "macro_f1_mean": 0.9086,
+      "macro_f1_std": 0.0122,
+      "macro_f1_se": 0.00545,
+      "accuracy_mean": 0.9156,
+      "final_loss_mean": 0.3228,
+      "tail_loss_std_mean": 0.00011
+    },
+    {
+      "id": "G03",
+      "lr": 0.0005,
+      "l2": 0.01,
+      "epochs": 400,
+      "k": 5,
+      "macro_f1_mean": 0.9086,
+      "macro_f1_std": 0.0122,
+      "macro_f1_se": 0.00545,
+      "accuracy_mean": 0.9156,
+      "final_loss_mean": 0.4223,
+      "tail_loss_std_mean": 0.00087
+    },
+    {
+      "id": "G04",
+      "lr": 0.0005,
+      "l2": 0.1,
+      "epochs": 400,
+      "k": 5,
+      "macro_f1_mean": 0.9086,
+      "macro_f1_std": 0.0122,
+      "macro_f1_se": 0.00545,
+      "accuracy_mean": 0.9156,
+      "final_loss_mean": 1.4056,
+      "tail_loss_std_mean": 0.01012
+    },
+    {
+      "id": "G05",
+      "lr": 0.002,
+      "l2": 0.0,
+      "epochs": 400,
+      "k": 5,
+      "macro_f1_mean": 0.9086,
+      "macro_f1_std": 0.0122,
+      "macro_f1_se": 0.00545,
+      "accuracy_mean": 0.9156,
+      "final_loss_mean": 0.3077,
+      "tail_loss_std_mean": 6e-05
+    }
+  ],
+  "random_top5": [
+    {
+      "id": "R01",
+      "lr": 0.0005,
+      "l2": 0.005357,
+      "epochs": 200,
+      "k": 5,
+      "macro_f1_mean": 0.9086,
+      "macro_f1_std": 0.0122,
+      "macro_f1_se": 0.00545,
+      "accuracy_mean": 0.9156,
+      "final_loss_mean": 0.3658,
+      "tail_loss_std_mean": 0.00023
+    },
+    {
+      "id": "R02",
+      "lr": 0.0026,
+      "l2": 0.223374,
+      "epochs": 400,
+      "k": 5,
+      "macro_f1_mean": 0.9086,
+      "macro_f1_std": 0.0122,
+      "macro_f1_se": 0.00545,
+      "accuracy_mean": 0.9156,
+      "final_loss_mean": 3.5483,
+      "tail_loss_std_mean": 0.01542
+    },
+    {
+      "id": "R03",
+      "lr": 0.0005,
+      "l2": 0.00127,
+      "epochs": 200,
+      "k": 5,
+      "macro_f1_mean": 0.9086,
+      "macro_f1_std": 0.0122,
+      "macro_f1_se": 0.00545,
+      "accuracy_mean": 0.9156,
+      "final_loss_mean": 0.3285,
+      "tail_loss_std_mean": 0.00071
+    },
+    {
+      "id": "R06",
+      "lr": 0.0013,
+      "l2": 0.008821,
+      "epochs": 400,
+      "k": 5,
+      "macro_f1_mean": 0.9086,
+      "macro_f1_std": 0.0122,
+      "macro_f1_se": 0.00545,
+      "accuracy_mean": 0.9156,
+      "final_loss_mean": 0.4308,
+      "tail_loss_std_mean": 0.00096
+    },
+    {
+      "id": "R07",
+      "lr": 0.0053,
+      "l2": 0.000112,
+      "epochs": 400,
+      "k": 5,
+      "macro_f1_mean": 0.9086,
+      "macro_f1_std": 0.0122,
+      "macro_f1_se": 0.00545,
+      "accuracy_mean": 0.9156,
+      "final_loss_mean": 0.309,
+      "tail_loss_std_mean": 0.0
+    }
+  ],
+  "artifacts": {
+    "log": "logs/lr_search.json",
+    "report_md": "reports/hyperparam_lr.md",
+    "convergence_fig": "reports/figures/lr_convergence.svg",
+    "heatmap_fig": "reports/figures/lr_grid_heatmap.svg"
+  }
+}
