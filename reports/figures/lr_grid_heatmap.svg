@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 456" width="760" height="456" role="img">
+<title>逻辑回归网格搜索热力图</title>
+<desc>行=学习率, 列=L2 系数, 数值=5 折 Macro-F1 均值</desc>
+<rect width="760" height="456" fill="#ffffff"/>
+<text x="64" y="30" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="17" font-weight="500" fill="#111827">网格搜索：5 折 Macro-F1 均值（epochs=400）</text>
+<text x="64" y="50" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11" fill="#6b7280">行 = 学习率 lr，列 = L2 系数；颜色越深分数越高，粗框标出均值最高组（选用组来自随机搜索，不在网格内）</text>
+<text x="202.0" y="90" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12" fill="#1f2937">l2=0</text>
+<text x="350.0" y="90" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12" fill="#1f2937">l2=0.001</text>
+<text x="498.0" y="90" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12" fill="#1f2937">l2=0.01</text>
+<text x="646.0" y="90" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12" fill="#1f2937">l2=0.1</text>
+<text x="114" y="131.0" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12" fill="#1f2937">lr=0.0005</text>
+<rect x="130" y="106" width="144" height="42" rx="5" fill="#1d4ed8" stroke="#d1d5db" stroke-width="0.5"/>
+<rect x="130" y="106" width="144" height="42" rx="5" fill="none" stroke="#111827" stroke-width="2"/>
+<text x="202.0" y="122.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#ffffff">0.9086</text>
+<text x="202.0" y="137.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#ffffff">均值最高</text>
+<rect x="278" y="106" width="144" height="42" rx="5" fill="#1d4ed8" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="350.0" y="131.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#ffffff">0.9086</text>
+<rect x="426" y="106" width="144" height="42" rx="5" fill="#1d4ed8" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="498.0" y="131.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#ffffff">0.9086</text>
+<rect x="574" y="106" width="144" height="42" rx="5" fill="#1d4ed8" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="646.0" y="131.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#ffffff">0.9086</text>
+<text x="114" y="177.0" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12" fill="#1f2937">lr=0.002</text>
+<rect x="130" y="152" width="144" height="42" rx="5" fill="#1d4ed8" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="202.0" y="177.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#ffffff">0.9086</text>
+<rect x="278" y="152" width="144" height="42" rx="5" fill="#1d4ed8" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="350.0" y="177.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#ffffff">0.9086</text>
+<rect x="426" y="152" width="144" height="42" rx="5" fill="#1d4ed8" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="498.0" y="177.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#ffffff">0.9086</text>
+<rect x="574" y="152" width="144" height="42" rx="5" fill="#1d4ed8" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="646.0" y="177.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#ffffff">0.9086</text>
+<text x="114" y="223.0" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12" fill="#1f2937">lr=0.01</text>
+<rect x="130" y="198" width="144" height="42" rx="5" fill="#2857da" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="202.0" y="223.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#ffffff">0.9022</text>
+<rect x="278" y="198" width="144" height="42" rx="5" fill="#2857da" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="350.0" y="223.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#ffffff">0.9022</text>
+<rect x="426" y="198" width="144" height="42" rx="5" fill="#2857da" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="498.0" y="223.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#ffffff">0.9022</text>
+<rect x="574" y="198" width="144" height="42" rx="5" fill="#2857da" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="646.0" y="223.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#ffffff">0.9022</text>
+<text x="114" y="269.0" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12" fill="#1f2937">lr=0.05</text>
+<rect x="130" y="244" width="144" height="42" rx="5" fill="#cad8f8" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="202.0" y="269.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827">0.8088</text>
+<rect x="278" y="244" width="144" height="42" rx="5" fill="#b6c8f5" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="350.0" y="269.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827">0.8205</text>
+<rect x="426" y="244" width="144" height="42" rx="5" fill="#6f90e7" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="498.0" y="269.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#ffffff">0.8612</text>
+<rect x="574" y="244" width="144" height="42" rx="5" fill="#7997e9" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="646.0" y="269.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#ffffff">0.8557</text>
+<text x="114" y="315.0" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12" fill="#1f2937">lr=0.2</text>
+<rect x="130" y="290" width="144" height="42" rx="5" fill="#94adee" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="202.0" y="315.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827">0.8404</text>
+<rect x="278" y="290" width="144" height="42" rx="5" fill="#98b0ef" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="350.0" y="315.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827">0.8380</text>
+<rect x="426" y="290" width="144" height="42" rx="5" fill="#c9d7f8" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="498.0" y="315.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827">0.8095</text>
+<rect x="574" y="290" width="144" height="42" rx="5" fill="#9db4f0" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="646.0" y="315.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827">0.8352</text>
+<text x="114" y="361.0" text-anchor="end" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12" fill="#1f2937">lr=0.5</text>
+<rect x="130" y="336" width="144" height="42" rx="5" fill="#9db4f0" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="202.0" y="361.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827">0.8352</text>
+<rect x="278" y="336" width="144" height="42" rx="5" fill="#a2b8f1" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="350.0" y="361.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827">0.8320</text>
+<rect x="426" y="336" width="144" height="42" rx="5" fill="#89a5ec" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="498.0" y="361.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827">0.8462</text>
+<rect x="574" y="336" width="144" height="42" rx="5" fill="#e8f0fe" stroke="#d1d5db" stroke-width="0.5"/>
+<text x="646.0" y="361.0" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#111827">0.7918</text>
+<text x="64" y="428" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11" fill="#4b5563">选用: lr=0.0027, l2=0.001454（均值 0.9086）　均值最高: lr=0.0005, l2=0（均值 0.9086）</text>
+<text x="64" y="444" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11" fill="#6b7280">复现: python scripts/exp_lr_search.py　（5 折分层 CV, seed=20260101）</text>
+</svg>
