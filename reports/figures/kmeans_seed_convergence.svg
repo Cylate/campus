@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" role="img">
+<title>K-Means 随机初始化的收敛曲线</title>
+<desc>逐轮惯性随迭代变化：raw k=3 不同种子落入不同局部最优，l2 k=2 各种子高度一致</desc>
+<rect width="760" height="430" fill="#ffffff"/>
+<text x="64.0" y="28.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="17" fill="#111827" text-anchor="start" font-weight="500">K-Means 收敛曲线：不同随机初始化的逐轮惯性（iters=100）</text>
+<text x="64.0" y="48.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11" fill="#6b7280" text-anchor="start">每条线 = 一个初始化种子（42~46）；纵轴为分配步惯性，质心更新后单调不增</text>
+<text x="64.0" y="68.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="500">① raw k=3：不同种子 -&gt; 不同局部最优（5 个种子）</text>
+<line x1="64.0" y1="306.0" x2="356.0" y2="306.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="56.0" y="310.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="end">2000</text>
+<line x1="64.0" y1="193.0" x2="356.0" y2="193.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="56.0" y="197.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="end">4000</text>
+<line x1="64.0" y1="80.0" x2="356.0" y2="80.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="56.0" y="84.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="end">6000</text>
+<line x1="64.0" y1="306.0" x2="64.0" y2="310.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="64.0" y="323.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">1</text>
+<line x1="105.7" y1="306.0" x2="105.7" y2="310.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="105.7" y="323.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">2</text>
+<line x1="147.4" y1="306.0" x2="147.4" y2="310.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="147.4" y="323.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">3</text>
+<line x1="189.1" y1="306.0" x2="189.1" y2="310.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="189.1" y="323.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">4</text>
+<line x1="230.9" y1="306.0" x2="230.9" y2="310.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="230.9" y="323.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">5</text>
+<line x1="272.6" y1="306.0" x2="272.6" y2="310.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="272.6" y="323.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">6</text>
+<line x1="314.3" y1="306.0" x2="314.3" y2="310.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="314.3" y="323.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">7</text>
+<line x1="356.0" y1="306.0" x2="356.0" y2="310.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="356.0" y="323.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">8</text>
+<line x1="64.0" y1="306.0" x2="356.0" y2="306.0" stroke="#374151" stroke-width="1"/>
+<line x1="64.0" y1="80.0" x2="64.0" y2="306.0" stroke="#374151" stroke-width="1"/>
+<text x="210.0" y="340.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">迭代轮次 (iteration)</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" points="64.0,154.7 105.7,265.7 147.4,268.0 189.1,268.6 230.9,268.9 272.6,269.0 314.3,269.0"/>
+<polyline fill="none" stroke="#0d9488" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" points="64.0,57.7 105.7,249.3 147.4,254.5 189.1,265.5 230.9,273.4 272.6,273.5"/>
+<polyline fill="none" stroke="#d97706" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" points="64.0,166.8 105.7,265.9 147.4,271.1 189.1,272.1 230.9,272.1 272.6,272.1 314.3,272.3"/>
+<polyline fill="none" stroke="#dc2626" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" points="64.0,106.7 105.7,254.8 147.4,266.6 189.1,268.2 230.9,268.8 272.6,269.0 314.3,269.1 356.0,269.1"/>
+<polyline fill="none" stroke="#7c3aed" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" points="64.0,151.4 105.7,256.8 147.4,264.6 189.1,267.9 230.9,268.9 272.6,269.0 314.3,269.1 356.0,269.1"/>
+<line x1="64" y1="358" x2="78" y2="358" stroke="#2563eb" stroke-width="2.2"/>
+<text x="81.0" y="362.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="start">s42</text>
+<line x1="110" y1="358" x2="124" y2="358" stroke="#0d9488" stroke-width="2.2"/>
+<text x="127.0" y="362.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="start">s43</text>
+<line x1="156" y1="358" x2="170" y2="358" stroke="#d97706" stroke-width="2.2"/>
+<text x="173.0" y="362.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="start">s44</text>
+<line x1="202" y1="358" x2="216" y2="358" stroke="#dc2626" stroke-width="2.2"/>
+<text x="219.0" y="362.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="start">s45</text>
+<line x1="248" y1="358" x2="262" y2="358" stroke="#7c3aed" stroke-width="2.2"/>
+<text x="265.0" y="362.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="start">s46</text>
+<text x="436.0" y="68.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12" fill="#1f2937" text-anchor="start" font-weight="500">② l2 k=2：5 个种子几乎重合（std=0.0001）</text>
+<line x1="436.0" y1="306.0" x2="728.0" y2="306.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="428.0" y="310.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="end">100</text>
+<line x1="436.0" y1="249.5" x2="728.0" y2="249.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="428.0" y="253.5" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="end">200</text>
+<line x1="436.0" y1="193.0" x2="728.0" y2="193.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="428.0" y="197.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="end">300</text>
+<line x1="436.0" y1="136.5" x2="728.0" y2="136.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="428.0" y="140.5" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="end">400</text>
+<line x1="436.0" y1="80.0" x2="728.0" y2="80.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="428.0" y="84.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="end">500</text>
+<line x1="436.0" y1="306.0" x2="436.0" y2="310.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="436.0" y="323.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">1</text>
+<line x1="477.7" y1="306.0" x2="477.7" y2="310.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="477.7" y="323.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">2</text>
+<line x1="519.4" y1="306.0" x2="519.4" y2="310.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="519.4" y="323.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">3</text>
+<line x1="561.1" y1="306.0" x2="561.1" y2="310.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="561.1" y="323.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">4</text>
+<line x1="602.9" y1="306.0" x2="602.9" y2="310.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="602.9" y="323.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">5</text>
+<line x1="644.6" y1="306.0" x2="644.6" y2="310.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="644.6" y="323.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">6</text>
+<line x1="686.3" y1="306.0" x2="686.3" y2="310.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="686.3" y="323.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">7</text>
+<line x1="728.0" y1="306.0" x2="728.0" y2="310.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="728.0" y="323.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#374151" text-anchor="middle">8</text>
+<line x1="436.0" y1="306.0" x2="728.0" y2="306.0" stroke="#374151" stroke-width="1"/>
+<line x1="436.0" y1="80.0" x2="436.0" y2="306.0" stroke="#374151" stroke-width="1"/>
+<text x="582.0" y="340.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">迭代轮次 (iteration)</text>
+<polyline fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" points="436.0,150.6 477.7,243.5 519.4,246.6 561.1,246.6"/>
+<polyline fill="none" stroke="#0d9488" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" points="436.0,90.4 477.7,232.5 519.4,240.5 561.1,245.3 602.9,246.2 644.6,246.3 686.3,246.6 728.0,246.6"/>
+<polyline fill="none" stroke="#d97706" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" points="436.0,159.5 477.7,236.4 519.4,240.9 561.1,245.5 602.9,246.2 644.6,246.3 686.3,246.6 728.0,246.6"/>
+<polyline fill="none" stroke="#dc2626" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" points="436.0,78.7 477.7,231.1 519.4,233.4 561.1,239.5 602.9,246.2 644.6,246.3 686.3,246.6 728.0,246.6"/>
+<polyline fill="none" stroke="#7c3aed" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" points="436.0,86.3 477.7,230.1 519.4,237.2 561.1,242.8 602.9,246.0 644.6,246.3 686.3,246.6 728.0,246.6"/>
+<line x1="436" y1="358" x2="450" y2="358" stroke="#2563eb" stroke-width="2.2"/>
+<text x="453.0" y="362.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="start">s42</text>
+<line x1="482" y1="358" x2="496" y2="358" stroke="#0d9488" stroke-width="2.2"/>
+<text x="499.0" y="362.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="start">s43</text>
+<line x1="528" y1="358" x2="542" y2="358" stroke="#d97706" stroke-width="2.2"/>
+<text x="545.0" y="362.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="start">s44</text>
+<line x1="574" y1="358" x2="588" y2="358" stroke="#dc2626" stroke-width="2.2"/>
+<text x="591.0" y="362.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="start">s45</text>
+<line x1="620" y1="358" x2="634" y2="358" stroke="#7c3aed" stroke-width="2.2"/>
+<text x="637.0" y="362.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="start">s46</text>
+<text x="64.0" y="406.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#6b7280" text-anchor="start">左图各线终点不同：随机选点初始化使 k=3 反复落入不同局部最优，单次运行的轮廓不可靠；右图 5 条线完全重叠：l2 k=2 的划分对初始化不敏感。</text>
+</svg>
