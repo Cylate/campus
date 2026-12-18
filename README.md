@@ -36,6 +36,7 @@ export LLM_BACKEND=zhipu LLM_API_KEY=sk-xxx
 python scripts/gen_data.py                 # 生成 D1/D2/D3 数据集到 data/
 python ml/train.py --all                   # 跑全部基线, 结果写入 reports/
 python scripts/exp_lr_search.py            # 逻辑回归网格+随机超参搜索, 写入 logs/lr_search.json 与 reports/hyperparam_lr.*
+python scripts/exp_kmeans_search.py        # K-Means 网格+随机超参搜索, 写入 logs/kmeans_search.json 与 reports/hyperparam_kmeans.*
 python app/main.py                         # 打开 http://127.0.0.1:8000
 ```
 
@@ -52,6 +53,7 @@ app/main.py         FastAPI 后端（登录 / 发布 / 推荐流 / 审核记录�
 app/static/         前端页面
 scripts/gen_data.py 数据生成
 scripts/exp_lr_search.py  逻辑回归网格/随机超参搜索 + 1-SE 选参（5 折 CV, 收敛曲线）
+scripts/exp_kmeans_search.py K-Means 网格/随机超参搜索 + 5 次初始化稳定性（raw/l2 特征对比, 惯性曲线）
 logs/               搜索日志（lr_search.json，含逐折指标与逐轮损失）
 reports/            基线实验结果（JSON + Markdown）
 reports/figures/    报告插图（SVG：收敛曲线、网格热力图）
