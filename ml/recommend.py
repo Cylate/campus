@@ -102,6 +102,80 @@ class SocialMF:
         return self.P_ @ self.Q_.T
 
 
+def _zscore_rows(S):
+    """逐用户 z-score 标准化, 消除不同模型分数量纲差异(不影响单个用户内的排序)。"""
+    S = np.asarray(S, dtype=np.float64)
+    return (S - S.mean(axis=1, keepdims=True)) / (S.std(axis=1, keepdims=True) + 1e-9)
+
+
+class SocialPropagation:
+    """社交邻居兴趣传播: 用好友的训练交互画像经物品相似度平滑, 作为冷启动评分。
+
+    score_i = (sum_k W_ik * R_k) @ S_item, 其中 S_item 为物品余弦相似度(截断 topk)。
+    只依赖好友交互与物品共现, 对无交互或仅 1~2 条交互的冷用户不需求解隐因子。
+    """
+
+    def __init__(self, topk=30):
+        self.topk = topk
+
+    def fit(self, R, W):
+        R = np.asarray(R, dtype=np.float32)
+        self.W_ = np.asarray(W, dtype=np.float32)
+        num = R.T @ R
+        norm = np.sqrt((R ** 2).sum(axis=0))
+        S = num / (norm[:, None] * norm[None, :] + 1e-9)
+        np.fill_diagonal(S, 0.0)
+        if self.topk < S.shape[0]:
+            keep = np.argsort(S, axis=1)[:, ::-1][:, :self.topk]
+            mask = np.zeros_like(S, dtype=bool)
+            np.put_along_axis(mask, keep, True, axis=1)
+            S = np.where(mask, S, 0.0)
+        self.S_ = S
+        return self
+
+    def score(self, R):
+        R = np.asarray(R, dtype=np.float32)
+        return (self.W_ @ R) @ self.S_
+
+
+class HybridSocialMF:
+    """冷启动感知的混合 SocialMF。
+
+    - 热用户(训练交互数 >= cold_min_inter): SocialMF 与 ItemKNN 得分逐用户 z-score 融合,
+      权重 warm_ik_weight 控制 ItemKNN 占比(0=纯 SocialMF, 1=纯 ItemKNN);
+    - 冷用户(训练交互数 < cold_min_inter): 直接使用 ItemKNN 得分(冷启动路由),
+      避免隐因子在 1~2 条交互上过拟合, 同时保留 SocialMF 对热用户的社交正则收益。
+    """
+
+    def __init__(self, k=16, epochs=60, lr=0.01, lam=0.05, alpha=0.6, seed=42,
+                 topk=30, warm_ik_weight=0.5, cold_min_inter=3):
+        self.k, self.epochs, self.lr = k, epochs, lr
+        self.lam, self.alpha, self.seed = lam, alpha, seed
+        self.topk = topk
+        self.warm_ik_weight = warm_ik_weight
+        self.cold_min_inter = cold_min_inter
+
+    def fit(self, R, W):
+        self.smf_ = SocialMF(k=self.k, epochs=self.epochs, lr=self.lr,
+                             lam=self.lam, alpha=self.alpha, seed=self.seed).fit(R, W)
+        self.iknn_ = ItemKNN(topk=self.topk).fit(R)
+        return self
+
+    def cold_mask(self, R):
+        """训练交互数 < cold_min_inter 的冷用户布尔掩码(与 cold_start_users 口径一致)。"""
+        return (np.asarray(R) > 0).sum(axis=1) < self.cold_min_inter
+
+    def score(self, R):
+        s_smf = self.smf_.score(R)
+        s_ik = self.iknn_.score(R)
+        w = float(self.warm_ik_weight)
+        out = (1.0 - w) * _zscore_rows(s_smf) + w * _zscore_rows(s_ik)
+        cold = self.cold_mask(R)
+        if cold.any():
+            out[cold] = s_ik[cold]
+        return out
+
+
 def precision_at_k(R_train, R_test, S, k=10):
     """P@K: 在留出集上统计, 候选池排除训练集已交互物品。"""
     n = R_train.shape[0]
