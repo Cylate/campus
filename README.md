@@ -38,6 +38,7 @@ python ml/train.py --all                   # 跑全部基线, 结果写入 repor
 python scripts/exp_lr_search.py            # 逻辑回归网格+随机超参搜索, 写入 logs/lr_search.json 与 reports/hyperparam_lr.*
 python scripts/exp_kmeans_search.py        # K-Means 网格+随机超参搜索, 写入 logs/kmeans_search.json 与 reports/hyperparam_kmeans.*
 python scripts/exp_cold_start.py           # SocialMF 冷启动复现/诊断/改进对比, 写入 logs/cold_start.json 与 reports/cold_start.*
+python scripts/bench_api.py                # 推荐接口缓存/批处理压测与 P95 分解, 写入 logs/perf_p95.json 与 reports/perf_p95.*
 python app/main.py                         # 打开 http://127.0.0.1:8000
 ```
 
@@ -50,15 +51,16 @@ ml/cluster.py       K-Means 与轮廓系数
 ml/recommend.py     Popularity / ItemKNN / MF / SocialMF / SocialPropagation / HybridSocialMF 与 P@K、R@K、冷启动指标
 ml/llm_client.py    国内开源大模型统一调用层（mock / local / ollama / dashscope / deepseek / zhipu）
 ml/train.py         基线实验入口
-app/main.py         FastAPI 后端（登录 / 发布 / 推荐流 / 审核记录）
+app/main.py         FastAPI 后端（登录 / 发布 / 推荐流 / 审核记录；预热打分矩阵 + 四级缓存 + /api/recommend_batch + /api/perf）
 app/static/         前端页面
 scripts/gen_data.py 数据生成
 scripts/exp_lr_search.py  逻辑回归网格/随机超参搜索 + 1-SE 选参（5 折 CV, 收敛曲线）
 scripts/exp_kmeans_search.py K-Means 网格/随机超参搜索 + 5 次初始化稳定性（raw/l2 特征对比, 惯性曲线）
 scripts/exp_cold_start.py  SocialMF 冷启动复现（符号错误 0.01）+ 20 冷用户诊断 + 社交传播/混合路由改进 + 5 种子稳健性
-logs/               搜索日志（lr_search.json、kmeans_search.json、cold_start.json）
-reports/            基线实验结果（JSON + Markdown）
-reports/figures/    报告插图（SVG：收敛曲线、网格热力图、冷启动对比）
+scripts/bench_api.py       推荐接口压测（legacy vs optimized 双服务）+ P95 分阶段分解 + 批处理对比
+logs/               搜索与压测日志（lr_search.json、kmeans_search.json、cold_start.json、perf_p95.json）
+reports/            实验结果（JSON + Markdown）
+reports/figures/    报告插图（SVG：收敛曲线、网格热力图、冷启动对比、P95 耗时分解）
 docs/实验任务书.md   任务书源文件
 ```
 

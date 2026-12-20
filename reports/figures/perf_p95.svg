@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" width="800" height="470">
+<rect width="800" height="470" fill="#ffffff"/>
+<text x="28.0" y="30.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="15" fill="#111827" text-anchor="start" font-weight="600">推荐接口服务端 P95 耗时分解（每用户，ms；堆叠）</text>
+<text x="28.0" y="50.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#6b7280" text-anchor="start">柱长 = 服务端每用户 P95 总耗时；分段 = 各阶段 P95；批处理按 每批 P95 ÷ 20 人 折算；HTTP 客户端 P95 见报告表 3。</text>
+<rect x="28" y="65" width="11" height="11" rx="2" fill="#dc2626" fill-opacity="0.88"/>
+<text x="43.0" y="74.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="start">评分 score(R)</text>
+<rect x="183" y="65" width="11" height="11" rx="2" fill="#2563eb" fill-opacity="0.88"/>
+<text x="198.0" y="74.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="start">排序过滤</text>
+<rect x="275" y="65" width="11" height="11" rx="2" fill="#0d9488" fill-opacity="0.88"/>
+<text x="290.0" y="74.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="start">解释 explain</text>
+<rect x="419" y="65" width="11" height="11" rx="2" fill="#d97706" fill-opacity="0.88"/>
+<text x="434.0" y="74.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="start">序列化</text>
+<rect x="511" y="65" width="11" height="11" rx="2" fill="#7c3aed" fill-opacity="0.88"/>
+<text x="526.0" y="74.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="start">查缓存/校验</text>
+<rect x="611" y="65" width="11" height="11" rx="2" fill="#9ca3af" fill-opacity="0.88"/>
+<text x="626.0" y="74.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="start">其他(框架)</text>
+<line x1="250.0" y1="106" x2="250.0" y2="380" stroke="#e5e7eb" stroke-width="1"/>
+<text x="250.0" y="398.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#6b7280" text-anchor="middle">0.00</text>
+<line x1="352.5" y1="106" x2="352.5" y2="380" stroke="#e5e7eb" stroke-width="1"/>
+<text x="352.5" y="398.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#6b7280" text-anchor="middle">0.49</text>
+<line x1="455.0" y1="106" x2="455.0" y2="380" stroke="#e5e7eb" stroke-width="1"/>
+<text x="455.0" y="398.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#6b7280" text-anchor="middle">0.98</text>
+<line x1="557.5" y1="106" x2="557.5" y2="380" stroke="#e5e7eb" stroke-width="1"/>
+<text x="557.5" y="398.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#6b7280" text-anchor="middle">1.46</text>
+<line x1="660.0" y1="106" x2="660.0" y2="380" stroke="#e5e7eb" stroke-width="1"/>
+<text x="660.0" y="398.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#6b7280" text-anchor="middle">1.95</text>
+<line x1="250" y1="106" x2="250" y2="380" stroke="#374151" stroke-width="1"/>
+<text x="240.0" y="135.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.5" fill="#1f2937" text-anchor="end">优化前 · 未命中（单请求）</text>
+<rect x="250.00" y="118.0" width="303.77" height="26" fill="#dc2626" fill-opacity="0.88"/>
+<text x="401.9" y="135.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">1.45</text>
+<rect x="553.77" y="118.0" width="17.24" height="26" fill="#2563eb" fill-opacity="0.88"/>
+<rect x="571.01" y="118.0" width="32.79" height="26" fill="#0d9488" fill-opacity="0.88"/>
+<rect x="603.81" y="118.0" width="16.40" height="26" fill="#d97706" fill-opacity="0.88"/>
+<rect x="620.20" y="118.0" width="1.26" height="26" fill="#7c3aed" fill-opacity="0.88"/>
+<rect x="621.47" y="118.0" width="1.26" height="26" fill="#9ca3af" fill-opacity="0.88"/>
+<text x="630.7" y="135.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#111827" text-anchor="start" font-weight="600">合计 1.77 ms</text>
+<text x="240.0" y="181.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.5" fill="#1f2937" text-anchor="end">优化后 · 未命中（单请求）</text>
+<rect x="250.00" y="164.0" width="9.25" height="26" fill="#2563eb" fill-opacity="0.88"/>
+<rect x="259.25" y="164.0" width="20.18" height="26" fill="#0d9488" fill-opacity="0.88"/>
+<rect x="279.43" y="164.0" width="15.77" height="26" fill="#d97706" fill-opacity="0.88"/>
+<rect x="295.20" y="164.0" width="1.68" height="26" fill="#7c3aed" fill-opacity="0.88"/>
+<rect x="296.88" y="164.0" width="2.94" height="26" fill="#9ca3af" fill-opacity="0.88"/>
+<text x="307.8" y="181.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#111827" text-anchor="start" font-weight="600">合计 0.24 ms</text>
+<text x="240.0" y="227.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.5" fill="#1f2937" text-anchor="end">优化前 · 命中（单请求）</text>
+<rect x="250.00" y="210.0" width="17.45" height="26" fill="#d97706" fill-opacity="0.88"/>
+<rect x="267.45" y="210.0" width="1.47" height="26" fill="#7c3aed" fill-opacity="0.88"/>
+<rect x="268.92" y="210.0" width="0.84" height="26" fill="#9ca3af" fill-opacity="0.88"/>
+<text x="277.8" y="227.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#111827" text-anchor="start" font-weight="600">合计 0.09 ms</text>
+<text x="240.0" y="273.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.5" fill="#1f2937" text-anchor="end">优化后 · 命中（单请求）</text>
+<rect x="250.00" y="256.0" width="1.89" height="26" fill="#7c3aed" fill-opacity="0.88"/>
+<rect x="251.89" y="256.0" width="0.84" height="26" fill="#9ca3af" fill-opacity="0.88"/>
+<text x="260.7" y="273.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#111827" text-anchor="start" font-weight="600">合计 0.01 ms</text>
+<text x="240.0" y="319.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.5" fill="#1f2937" text-anchor="end">优化前 · 批处理均摊</text>
+<rect x="250.00" y="302.0" width="277.08" height="26" fill="#dc2626" fill-opacity="0.88"/>
+<text x="388.5" y="319.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="9.5" fill="#ffffff" text-anchor="middle" font-weight="600">1.32</text>
+<rect x="527.08" y="302.0" width="14.93" height="26" fill="#2563eb" fill-opacity="0.88"/>
+<rect x="542.00" y="302.0" width="20.60" height="26" fill="#0d9488" fill-opacity="0.88"/>
+<rect x="562.60" y="302.0" width="14.51" height="26" fill="#d97706" fill-opacity="0.88"/>
+<rect x="577.11" y="302.0" width="1.47" height="26" fill="#7c3aed" fill-opacity="0.88"/>
+<rect x="578.58" y="302.0" width="1.26" height="26" fill="#9ca3af" fill-opacity="0.88"/>
+<text x="587.8" y="319.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#111827" text-anchor="start" font-weight="600">合计 1.57 ms</text>
+<text x="240.0" y="365.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.5" fill="#1f2937" text-anchor="end">优化后 · 批处理均摊</text>
+<rect x="250.00" y="348.0" width="4.41" height="26" fill="#2563eb" fill-opacity="0.88"/>
+<rect x="254.41" y="348.0" width="8.83" height="26" fill="#0d9488" fill-opacity="0.88"/>
+<rect x="263.24" y="348.0" width="5.26" height="26" fill="#d97706" fill-opacity="0.88"/>
+<rect x="268.50" y="348.0" width="0.80" height="26" fill="#7c3aed" fill-opacity="0.88"/>
+<rect x="268.92" y="348.0" width="0.84" height="26" fill="#9ca3af" fill-opacity="0.88"/>
+<text x="277.8" y="365.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#111827" text-anchor="start" font-weight="600">合计 0.09 ms</text>
+<text x="28.0" y="440.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#6b7280" text-anchor="start">注：优化前每次未命中重算 rec.score(R) 全矩阵（评分阶段）；命中路径仍逐次 json.dumps。优化后未命中路径评分=0，命中路径直接返回字节缓存。</text>
+<text x="28.0" y="456.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#6b7280" text-anchor="start">数据: logs/perf_p95.json；客户端 P95 见 reports/perf_p95.md §3；负载: 41 用户×k∈{5,10} 82 key×3 轮未命中, 命中 400 次, 批处理 3 轮×20×20 用户 k=7。</text>
+</svg>
