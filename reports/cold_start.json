@@ -1,0 +1,317 @@
+{
+  "config": {
+    "seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "main_seed": 42,
+    "top_k": 10,
+    "min_inter": 3,
+    "latent_k": 16,
+    "epochs": 40,
+    "alpha": 0.6,
+    "topk": 30,
+    "warm_ik_weight": 0.5
+  },
+  "reproduction": {
+    "baseline_v0": {
+      "popularity": {
+        "p@10": 0.1278,
+        "cold_p@10": 0.03
+      },
+      "itemknn": {
+        "p@10": 0.2153,
+        "cold_p@10": 0.045
+      },
+      "mf": {
+        "p@10": 0.1781,
+        "cold_p@10": 0.02
+      },
+      "socialmf": {
+        "p@10": 0.1422,
+        "cold_p@10": 0.01
+      }
+    },
+    "task_book": {
+      "popularity": {
+        "p@10": null,
+        "cold_p@10": null
+      },
+      "itemknn": {
+        "p@10": 0.2153,
+        "cold_p@10": 0.045
+      },
+      "mf": {
+        "p@10": 0.1709,
+        "cold_p@10": null
+      },
+      "socialmf": {
+        "p@10": 0.1528,
+        "cold_p@10": 0.01
+      }
+    },
+    "current_reports": {
+      "popularity": {
+        "p@10": 0.1278,
+        "cold_p@10": 0.03
+      },
+      "itemknn": {
+        "p@10": 0.2153,
+        "cold_p@10": 0.045
+      },
+      "mf": {
+        "p@10": 0.1781,
+        "cold_p@10": 0.02
+      },
+      "socialmf": {
+        "p@10": 0.195,
+        "cold_p@10": 0.03
+      }
+    },
+    "note": "baseline_v0 = git show baseline-v0:reports/recommend.json; current_reports = 当前 reports/recommend.json（D1 修正后）; 本次复现 = 本脚本 main_seed42（socialmf 行用 SocialMFBuggy 原实现）"
+  },
+  "diagnostics": {
+    "cold_users": 20,
+    "cold_with_test": 17,
+    "cold_without_test": 3,
+    "cold_test_items": 17,
+    "test_items_in_friends": 17,
+    "test_items_popular": 17,
+    "max_cold_p_at_10": 0.085,
+    "hit_granularity": 0.005,
+    "random_expected_hits": 2.91,
+    "random_expected_cold_p": 0.0146,
+    "degree_min": 2,
+    "degree_max": 15,
+    "degree_mean": 6.45
+  },
+  "main_seed42": {
+    "popularity": {
+      "p_at_10": 0.1278,
+      "r_at_10": 0.4216,
+      "cold_p_at_10": 0.03,
+      "cold_hits": 6,
+      "cold_users": 20,
+      "sec": 0.02
+    },
+    "itemknn": {
+      "p_at_10": 0.2153,
+      "r_at_10": 0.7103,
+      "cold_p_at_10": 0.045,
+      "cold_hits": 9,
+      "cold_users": 20,
+      "sec": 0.02
+    },
+    "mf": {
+      "p_at_10": 0.1781,
+      "r_at_10": 0.5876,
+      "cold_p_at_10": 0.02,
+      "cold_hits": 4,
+      "cold_users": 20,
+      "sec": 3.42
+    },
+    "socialmf_buggy": {
+      "p_at_10": 0.1422,
+      "r_at_10": 0.4691,
+      "cold_p_at_10": 0.01,
+      "cold_hits": 2,
+      "cold_users": 20,
+      "sec": 4.02
+    },
+    "socialmf": {
+      "p_at_10": 0.195,
+      "r_at_10": 0.6433,
+      "cold_p_at_10": 0.03,
+      "cold_hits": 6,
+      "cold_users": 20,
+      "sec": 9.78
+    },
+    "socialprop": {
+      "p_at_10": 0.1994,
+      "r_at_10": 0.6577,
+      "cold_p_at_10": 0.05,
+      "cold_hits": 10,
+      "cold_users": 20,
+      "sec": 0.07
+    },
+    "socialmf_centroid": {
+      "p_at_10": 0.1959,
+      "r_at_10": 0.6464,
+      "cold_p_at_10": 0.045,
+      "cold_hits": 9,
+      "cold_users": 20,
+      "sec": 0.06
+    },
+    "hybrid": {
+      "p_at_10": 0.2141,
+      "r_at_10": 0.7062,
+      "cold_p_at_10": 0.045,
+      "cold_hits": 9,
+      "cold_users": 20,
+      "sec": 8.79
+    }
+  },
+  "multiseed": {
+    "popularity": {
+      "cold_hits_by_seed": [
+        6,
+        3,
+        5,
+        5,
+        4
+      ],
+      "cold_p_mean": 0.023,
+      "cold_p_std": 0.0057,
+      "p_at_10_mean": 0.1271,
+      "p_at_10_std": 0.0031
+    },
+    "itemknn": {
+      "cold_hits_by_seed": [
+        9,
+        8,
+        10,
+        12,
+        10
+      ],
+      "cold_p_mean": 0.049,
+      "cold_p_std": 0.0074,
+      "p_at_10_mean": 0.2127,
+      "p_at_10_std": 0.0033
+    },
+    "socialmf_buggy": {
+      "cold_hits_by_seed": [
+        2,
+        2,
+        3,
+        3,
+        3
+      ],
+      "cold_p_mean": 0.013,
+      "cold_p_std": 0.0027,
+      "p_at_10_mean": 0.1415,
+      "p_at_10_std": 0.0059
+    },
+    "socialmf": {
+      "cold_hits_by_seed": [
+        6,
+        5,
+        4,
+        4,
+        2
+      ],
+      "cold_p_mean": 0.021,
+      "cold_p_std": 0.0074,
+      "p_at_10_mean": 0.1957,
+      "p_at_10_std": 0.0017
+    },
+    "socialprop": {
+      "cold_hits_by_seed": [
+        10,
+        7,
+        7,
+        9,
+        7
+      ],
+      "cold_p_mean": 0.04,
+      "cold_p_std": 0.0071,
+      "p_at_10_mean": 0.1971,
+      "p_at_10_std": 0.0029
+    },
+    "socialmf_centroid": {
+      "cold_hits_by_seed": [
+        9,
+        2,
+        2,
+        6,
+        1
+      ],
+      "cold_p_mean": 0.02,
+      "cold_p_std": 0.017,
+      "p_at_10_mean": 0.1956,
+      "p_at_10_std": 0.0012
+    },
+    "hybrid": {
+      "cold_hits_by_seed": [
+        9,
+        8,
+        10,
+        12,
+        10
+      ],
+      "cold_p_mean": 0.049,
+      "cold_p_std": 0.0074,
+      "p_at_10_mean": 0.2136,
+      "p_at_10_std": 0.0023
+    }
+  },
+  "weight_sweep": [
+    {
+      "warm_ik_weight": 0.0,
+      "cold_hits_by_seed": [
+        9,
+        8,
+        10,
+        12,
+        10
+      ],
+      "cold_p_mean": 0.049,
+      "p_at_10_mean": 0.1975,
+      "p_at_10_std": 0.0014
+    },
+    {
+      "warm_ik_weight": 0.3,
+      "cold_hits_by_seed": [
+        9,
+        8,
+        10,
+        12,
+        10
+      ],
+      "cold_p_mean": 0.049,
+      "p_at_10_mean": 0.2092,
+      "p_at_10_std": 0.0017
+    },
+    {
+      "warm_ik_weight": 0.5,
+      "cold_hits_by_seed": [
+        9,
+        8,
+        10,
+        12,
+        10
+      ],
+      "cold_p_mean": 0.049,
+      "p_at_10_mean": 0.2136,
+      "p_at_10_std": 0.0023
+    },
+    {
+      "warm_ik_weight": 0.7,
+      "cold_hits_by_seed": [
+        9,
+        8,
+        10,
+        12,
+        10
+      ],
+      "cold_p_mean": 0.049,
+      "p_at_10_mean": 0.2141,
+      "p_at_10_std": 0.0022
+    },
+    {
+      "warm_ik_weight": 1.0,
+      "cold_hits_by_seed": [
+        9,
+        8,
+        10,
+        12,
+        10
+      ],
+      "cold_p_mean": 0.049,
+      "p_at_10_mean": 0.2127,
+      "p_at_10_std": 0.0033
+    }
+  ]
+}
