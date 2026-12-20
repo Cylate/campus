@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 468" width="780" height="468">
+<rect width="780" height="468" fill="#ffffff"/>
+<text x="28.0" y="30.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="15" fill="#111827" text-anchor="start" font-weight="600">冷启动 P@10 对比（20 个冷用户，训练交互 &lt; 3 条）</text>
+<text x="28.0" y="50.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#6b7280" text-anchor="start">柱 = seed=42 主划分（与 reports/recommend.json 同口径）；●±横线 = 5 个留出划分种子均值 ± 标准差；括号 = 命中数/200</text>
+<line x1="248.0" y1="86" x2="248.0" y2="350" stroke="#e5e7eb" stroke-width="1"/>
+<text x="248.0" y="364.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle">0.00</text>
+<line x1="336.9" y1="86" x2="336.9" y2="350" stroke="#e5e7eb" stroke-width="1"/>
+<text x="336.9" y="364.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle">0.02</text>
+<line x1="425.8" y1="86" x2="425.8" y2="350" stroke="#e5e7eb" stroke-width="1"/>
+<text x="425.8" y="364.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle">0.04</text>
+<line x1="514.7" y1="86" x2="514.7" y2="350" stroke="#e5e7eb" stroke-width="1"/>
+<text x="514.7" y="364.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle">0.06</text>
+<line x1="603.6" y1="86" x2="603.6" y2="350" stroke="#e5e7eb" stroke-width="1"/>
+<text x="603.6" y="364.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle">0.08</text>
+<line x1="248" y1="86" x2="248" y2="350" stroke="#374151" stroke-width="1"/>
+<text x="448.0" y="374.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11" fill="#374151" text-anchor="middle">冷启动 P@10（分母 200 = 20 人 × 10；满分 = 17/200 = 0.085）</text>
+<text x="238.0" y="111.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.5" fill="#1f2937" text-anchor="end">SocialMF 原实现(符号错误)</text>
+<rect x="249" y="96.0" width="44.4" height="22" rx="3" fill="#dc2626" fill-opacity="0.82"/>
+<line x1="293.8" y1="107.0" x2="317.8" y2="107.0" stroke="#111827" stroke-width="1.6"/>
+<line x1="293.8" y1="103.0" x2="293.8" y2="111.0" stroke="#111827" stroke-width="1.6"/>
+<line x1="317.8" y1="103.0" x2="317.8" y2="111.0" stroke="#111827" stroke-width="1.6"/>
+<circle cx="305.8" cy="107.0" r="4.2" fill="#ffffff" stroke="#111827" stroke-width="1.8"/>
+<text x="327.8" y="111.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#1f2937" text-anchor="start">0.010 (2/200)  均值 0.013±0.003</text>
+<text x="238.0" y="149.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.5" fill="#1f2937" text-anchor="end">SocialMF 修正后</text>
+<rect x="249" y="134.0" width="133.3" height="22" rx="3" fill="#2563eb" fill-opacity="0.82"/>
+<line x1="308.4" y1="145.0" x2="374.2" y2="145.0" stroke="#111827" stroke-width="1.6"/>
+<line x1="308.4" y1="141.0" x2="308.4" y2="149.0" stroke="#111827" stroke-width="1.6"/>
+<line x1="374.2" y1="141.0" x2="374.2" y2="149.0" stroke="#111827" stroke-width="1.6"/>
+<circle cx="341.3" cy="145.0" r="4.2" fill="#ffffff" stroke="#111827" stroke-width="1.8"/>
+<text x="391.3" y="149.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#1f2937" text-anchor="start">0.030 (6/200)  均值 0.021±0.007</text>
+<text x="238.0" y="187.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.5" fill="#1f2937" text-anchor="end">Popularity 热度兜底</text>
+<rect x="249" y="172.0" width="133.3" height="22" rx="3" fill="#9ca3af" fill-opacity="0.82"/>
+<line x1="324.9" y1="183.0" x2="375.6" y2="183.0" stroke="#111827" stroke-width="1.6"/>
+<line x1="324.9" y1="179.0" x2="324.9" y2="187.0" stroke="#111827" stroke-width="1.6"/>
+<line x1="375.6" y1="179.0" x2="375.6" y2="187.0" stroke="#111827" stroke-width="1.6"/>
+<circle cx="350.2" cy="183.0" r="4.2" fill="#ffffff" stroke="#111827" stroke-width="1.8"/>
+<text x="391.3" y="187.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#1f2937" text-anchor="start">0.030 (6/200)  均值 0.023±0.006</text>
+<text x="238.0" y="225.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.5" fill="#1f2937" text-anchor="end">SocialMF + 冷用户好友质心</text>
+<rect x="249" y="210.0" width="200.0" height="22" rx="3" fill="#7c3aed" fill-opacity="0.82"/>
+<line x1="261.3" y1="221.0" x2="412.4" y2="221.0" stroke="#111827" stroke-width="1.6"/>
+<line x1="261.3" y1="217.0" x2="261.3" y2="225.0" stroke="#111827" stroke-width="1.6"/>
+<line x1="412.4" y1="217.0" x2="412.4" y2="225.0" stroke="#111827" stroke-width="1.6"/>
+<circle cx="336.9" cy="221.0" r="4.2" fill="#ffffff" stroke="#111827" stroke-width="1.8"/>
+<text x="458.0" y="225.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#1f2937" text-anchor="start">0.045 (9/200)  均值 0.020±0.017</text>
+<text x="238.0" y="263.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.5" fill="#1f2937" text-anchor="end">社交邻居兴趣传播</text>
+<rect x="249" y="248.0" width="222.2" height="22" rx="3" fill="#0d9488" fill-opacity="0.82"/>
+<line x1="394.2" y1="259.0" x2="457.3" y2="259.0" stroke="#111827" stroke-width="1.6"/>
+<line x1="394.2" y1="255.0" x2="394.2" y2="263.0" stroke="#111827" stroke-width="1.6"/>
+<line x1="457.3" y1="255.0" x2="457.3" y2="263.0" stroke="#111827" stroke-width="1.6"/>
+<circle cx="425.8" cy="259.0" r="4.2" fill="#ffffff" stroke="#111827" stroke-width="1.8"/>
+<text x="480.2" y="263.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#1f2937" text-anchor="start">0.050 (10/200)  均值 0.040±0.007</text>
+<text x="238.0" y="301.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.5" fill="#1f2937" text-anchor="end">ItemKNN</text>
+<rect x="249" y="286.0" width="200.0" height="22" rx="3" fill="#6b7280" fill-opacity="0.82"/>
+<line x1="432.9" y1="297.0" x2="498.7" y2="297.0" stroke="#111827" stroke-width="1.6"/>
+<line x1="432.9" y1="293.0" x2="432.9" y2="301.0" stroke="#111827" stroke-width="1.6"/>
+<line x1="498.7" y1="293.0" x2="498.7" y2="301.0" stroke="#111827" stroke-width="1.6"/>
+<circle cx="465.8" cy="297.0" r="4.2" fill="#ffffff" stroke="#111827" stroke-width="1.8"/>
+<text x="508.7" y="301.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#1f2937" text-anchor="start">0.045 (9/200)  均值 0.049±0.007</text>
+<text x="238.0" y="339.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="11.5" fill="#1f2937" text-anchor="end">HybridSocialMF (本方案)</text>
+<rect x="249" y="324.0" width="200.0" height="22" rx="3" fill="#d97706" fill-opacity="0.82"/>
+<line x1="432.9" y1="335.0" x2="498.7" y2="335.0" stroke="#111827" stroke-width="1.6"/>
+<line x1="432.9" y1="331.0" x2="432.9" y2="339.0" stroke="#111827" stroke-width="1.6"/>
+<line x1="498.7" y1="331.0" x2="498.7" y2="339.0" stroke="#111827" stroke-width="1.6"/>
+<circle cx="465.8" cy="335.0" r="4.2" fill="#ffffff" stroke="#111827" stroke-width="1.8"/>
+<text x="508.7" y="339.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10.5" fill="#1f2937" text-anchor="start">0.045 (9/200)  均值 0.049±0.007</text>
+<text x="28.0" y="452.0" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="10" fill="#6b7280" text-anchor="start">说明：1 个命中 = 0.005；5 种子下 SocialMF 原实现 0.013、修正 0.021、社交传播 0.040、ItemKNN 0.049、HybridSocialMF 0.049；选用热用户融合权重 w=0.5（未按测试结果逐点挑选）。</text>
+</svg>
