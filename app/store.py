@@ -88,6 +88,11 @@ def _post_dict(row):
     }
 
 
+_POST_SELECT = ("SELECT p.*, a.label, a.confidence, a.evidence, a.evidence_start, "
+                "a.evidence_end, a.evidence_keyword, a.source, a.degraded "
+                "FROM posts p JOIN audit_records a ON a.id = p.audit_id")
+
+
 class Store:
     """SQLite 持久化门面。连接惰性创建，close() 可重复调用。"""
 
@@ -129,11 +134,11 @@ class Store:
         return cur.rowcount > 0
 
     # ---------- 审核记录 ----------
-    def add_audit(self, user_id, text, audit, published):
-        """保存一条审核结果, 返回完整记录（含 record_id 与 evidence_span）。"""
+    @staticmethod
+    def _audit_values(user_id, text, audit, published):
         span = audit.get("evidence_span") or [0, 0]
         start, end = int(span[0]), int(span[1])
-        row = {
+        return {
             "created_at": _now(),
             "user_id": user_id,
             "text": text,
@@ -149,16 +154,46 @@ class Store:
             "published": int(bool(published)),
             "degrade_reason": audit.get("degrade_reason"),
         }
-        with self._lock:
-            cols = ",".join(row)
-            ph = ",".join("?" * len(row))
-            cur = self.conn.execute(
-                f"INSERT INTO audit_records({cols}) VALUES ({ph})", tuple(row.values()))
-            self.conn.commit()
-            rid = cur.lastrowid
-            saved = self.conn.execute(
-                "SELECT * FROM audit_records WHERE id=?", (rid,)).fetchone()
+
+    def _insert_audit_row(self, row):
+        cols = ",".join(row)
+        ph = ",".join("?" * len(row))
+        cur = self.conn.execute(
+            f"INSERT INTO audit_records({cols}) VALUES ({ph})", tuple(row.values()))
+        saved = self.conn.execute(
+            "SELECT * FROM audit_records WHERE id=?", (cur.lastrowid,)).fetchone()
         return _audit_dict(saved)
+
+    def add_audit(self, user_id, text, audit, published):
+        """保存一条审核结果, 返回完整记录（含 record_id 与 evidence_span）。"""
+        values = self._audit_values(user_id, text, audit, published)
+        with self._lock:
+            rec = self._insert_audit_row(values)
+            self.conn.commit()
+        return rec
+
+    def record_publish(self, user_id, text, audit, published):
+        """单事务写入审核结果; published=True 时同时写入 posts。
+
+        返回 (audit_record, post_or_None), 保证「发布成功」与 posts 行一致。
+        """
+        values = self._audit_values(user_id, text, audit, published)
+        with self._lock:
+            try:
+                rec = self._insert_audit_row(values)
+                post = None
+                if published:
+                    cur = self.conn.execute(
+                        "INSERT INTO posts(created_at, user_id, text, audit_id) VALUES (?,?,?,?)",
+                        (values["created_at"], user_id, text, rec["record_id"]))
+                    row = self.conn.execute(
+                        _POST_SELECT + " WHERE p.id=?", (cur.lastrowid,)).fetchone()
+                    post = _post_dict(row)
+                self.conn.commit()
+            except Exception:
+                self.conn.rollback()
+                raise
+        return rec, post
 
     def get_audit(self, record_id):
         with self._lock:
@@ -187,21 +222,14 @@ class Store:
                 "INSERT INTO posts(created_at, user_id, text, audit_id) VALUES (?,?,?,?)",
                 (_now(), user_id, text, int(audit_id)))
             self.conn.commit()
-            pid = cur.lastrowid
             row = self.conn.execute(
-                "SELECT p.*, a.label, a.confidence, a.evidence, a.evidence_start, "
-                "a.evidence_end, a.evidence_keyword, a.source, a.degraded "
-                "FROM posts p JOIN audit_records a ON a.id = p.audit_id WHERE p.id=?",
-                (pid,)).fetchone()
+                _POST_SELECT + " WHERE p.id=?", (cur.lastrowid,)).fetchone()
         return _post_dict(row)
 
     def list_posts(self, limit=20, user_id=None):
         """按时间倒序返回已发布内容（附带审核证据字段）。"""
         limit = max(1, int(limit))
-        sql = ("SELECT p.*, a.label, a.confidence, a.evidence, a.evidence_start, "
-               "a.evidence_end, a.evidence_keyword, a.source, a.degraded "
-               "FROM posts p JOIN audit_records a ON a.id = p.audit_id")
-        args = []
+        sql, args = _POST_SELECT, []
         if user_id:
             sql += " WHERE p.user_id=?"
             args.append(user_id)
