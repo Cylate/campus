@@ -3,85 +3,607 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>校园社群推荐与审核平台</title>
+<meta name="color-scheme" content="dark"/>
+<title>校园社群推荐与内容审核平台</title>
 <style>
-:root{--bg:#0f1216;--card:#171b21;--line:#262c35;--fg:#e6e9ef;--dim:#9aa4b2;--acc:#4c8dff;--ok:#3ecf8e;--warn:#f5a524;--bad:#f2555a}
+:root{--bg:#0f1216;--card:#171b21;--card2:#12161b;--line:#262c35;--fg:#e6e9ef;--dim:#9aa4b2;--acc:#4c8dff;--ok:#3ecf8e;--warn:#f5a524;--bad:#f2555a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-header h1{font-size:17px;margin:0;font-weight:600}
-.badge{font-size:12px;color:var(--dim);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
-main{max-width:1080px;margin:0 auto;padding:22px;display:grid;gap:18px}
-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-section h2{font-size:14px;margin:0 0 12px;color:var(--dim);font-weight:600;letter-spacing:.04em}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 20% -10%,#1a2230 0,var(--bg) 55%);color:var(--fg);font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 22px;background:rgba(15,18,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.01em}
+.badge{display:inline-flex;align-items:center;font-size:12px;line-height:1.5;color:var(--dim);border:1px solid var(--line);padding:1px 8px;border-radius:999px;white-space:nowrap}
+.badge.ok{color:var(--ok);border-color:rgba(62,207,142,.5)}
+.badge.warn{color:var(--warn);border-color:rgba(245,165,36,.55)}
+.badge.bad{color:var(--bad);border-color:rgba(242,85,90,.55)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{appearance:none;background:transparent;color:var(--dim);border:1px solid transparent;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;transition:background .15s,color .15s}
+.tab:hover{color:var(--fg);background:#1b212a}
+.tab[aria-selected="true"]{color:#fff;background:var(--acc);border-color:var(--acc);box-shadow:0 2px 10px rgba(76,141,255,.3)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:1080px;margin:0 auto;padding:22px 18px 48px;display:grid;gap:16px}
+.page{display:grid;gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.panel h2{font-size:14px;margin:0 0 12px;color:#cfd6e2;font-weight:650;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.hint,.muted{color:var(--dim);font-size:13px;font-weight:400}
+.small{font-size:12px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-input,select{background:#0f1216;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:9px 11px;font-size:14px;flex:1;min-width:180px}
-button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer}
-button.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#12161b}
-.card .t{font-weight:600;margin-bottom:4px}
-.card .m{font-size:12px;color:var(--dim)}
-.card .r{font-size:13px;margin-top:8px;color:#cfd6e2;border-left:2px solid var(--acc);padding-left:8px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
-th{color:var(--dim);font-weight:600}
-.tag{font-size:12px;padding:1px 7px;border-radius:6px;border:1px solid}
-.tag.normal{color:var(--ok);border-color:var(--ok)}
-.tag.ad{color:var(--warn);border-color:var(--warn)}
-.tag.abuse,.tag.privacy{color:var(--bad);border-color:var(--bad)}
-.muted{color:var(--dim);font-size:13px}
+label{color:var(--dim);font-size:13px}
+input,select,textarea{background:#0f1216;border:1px solid var(--line);color:var(--fg);border-radius:9px;padding:9px 11px;font:inherit;font-size:14px}
+input{flex:1;min-width:200px}
+textarea{width:100%;resize:vertical;min-height:78px;line-height:1.6}
+select{min-width:84px}
+button.primary{background:var(--acc);color:#fff;border:0;border-radius:9px;padding:9px 16px;font-size:14px;cursor:pointer;font-weight:550}
+button.primary:hover{background:#3d7ff2}
+button.primary:disabled{opacity:.6;cursor:not-allowed}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--fg);border-radius:9px;padding:8px 13px;font-size:13px;cursor:pointer}
+button.ghost:hover{background:#1b212a}
+button.link{background:transparent;border:0;color:var(--acc);cursor:pointer;font-size:13px;padding:4px 6px;text-decoration:underline}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--card2);color:#cfd6e2;border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer}
+.chip:hover{border-color:var(--acc);color:#fff}
+.msg{font-size:13px;color:var(--dim);min-height:20px}
+.msg.bad{color:var(--bad)}
+.me-card{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card2);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.grid.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat .v{font-size:20px;font-weight:650}
+.stat .l{font-size:12px;color:var(--dim)}
+.result{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--card2);padding:14px 16px}
+.result-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.verdict{font-weight:650;font-size:14px}
+.verdict.ok{color:var(--ok)}
+.verdict.bad{color:var(--bad)}
+.content{font-size:15px;line-height:1.85;margin:6px 0;word-break:break-word}
+mark{background:rgba(245,165,36,.26);color:#ffd98a;border-bottom:2px solid var(--warn);border-radius:3px;padding:1px 3px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:6px;border:1px solid var(--dim);line-height:1.6;white-space:nowrap}
+.tag.normal{color:var(--ok);border-color:rgba(62,207,142,.55)}
+.tag.ad{color:var(--warn);border-color:rgba(245,165,36,.6)}
+.tag.abuse,.tag.privacy{color:var(--bad);border-color:rgba(242,85,90,.6)}
+.list{display:grid;gap:10px}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card2)}
+.item-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:var(--card2);display:flex;flex-direction:column;gap:6px}
+.card-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h3{font-size:15px;margin:0;font-weight:600;line-height:1.45}
+.score{font-variant-numeric:tabular-nums;font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.reason{font-size:13px;color:#cfd6e2;border-left:2px solid var(--acc);padding:2px 0 2px 9px;margin-top:2px}
+.reason-label{display:block;font-size:11px;color:var(--dim);letter-spacing:.05em;margin-bottom:1px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex-wrap:wrap}
+.seg-btn{background:transparent;border:0;border-right:1px solid var(--line);color:var(--dim);padding:7px 12px;font-size:13px;cursor:pointer}
+.seg-btn:last-child{border-right:0}
+.seg-btn.active{background:var(--acc);color:#fff}
+.table-wrap{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:760px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;background:var(--card2);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+.nowrap{white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2733;border:1px solid var(--line);color:var(--fg);padding:9px 16px;border-radius:10px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:20}
+.toast.bad{border-color:rgba(242,85,90,.6);color:#ffb3b6}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (max-width:640px){
+  .top{padding:12px 14px;position:static}
+  main{padding:14px 12px 36px}
+  .panel{padding:14px}
+  input{min-width:0;flex:1 1 160px}
+  .cards{grid-template-columns:1fr}
+  table{min-width:660px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1>校园社群推荐与审核平台</h1>
-  <span class="badge" id="stat">加载中</span>
+<header class="top">
+  <div class="brand">
+    <h1>校园社群推荐与内容审核平台</h1>
+    <span class="badge" id="stat">加载中…</span>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="功能页面">
+    <button type="button" class="tab" role="tab" id="tab-login" data-page="login" aria-controls="page-login" aria-selected="true">① 登录</button>
+    <button type="button" class="tab" role="tab" id="tab-publish" data-page="publish" aria-controls="page-publish" aria-selected="false" tabindex="-1">② 发布</button>
+    <button type="button" class="tab" role="tab" id="tab-feed" data-page="feed" aria-controls="page-feed" aria-selected="false" tabindex="-1">③ 推荐流</button>
+    <button type="button" class="tab" role="tab" id="tab-audit" data-page="audit" aria-controls="page-audit" aria-selected="false" tabindex="-1">④ 审核记录</button>
+  </nav>
 </header>
+
 <main>
-  <section>
-    <h2>身份</h2>
-    <div class="row">
-      <input id="uid" value="u0050" placeholder="用户编号，如 u0050 / u0320（冷启动）"/>
-      <button onclick="login()">进入社群</button>
-      <span class="muted" id="who"></span>
+  <div id="toast" class="toast" role="alert" hidden></div>
+
+  <!-- 页面 1：登录 -->
+  <section class="page" id="page-login" role="tabpanel" aria-labelledby="tab-login">
+    <div class="panel">
+      <h2>登录账号 <span class="hint">示意：登录 → 发布（审核 + 证据高亮）→ 推荐流（可核验理由）→ 审核记录（SQLite 持久化）</span></h2>
+      <div class="row">
+        <label class="sr-only" for="uid">用户编号</label>
+        <input id="uid" value="u0050" list="uidlist" placeholder="用户编号，如 u0050 / u0001 / u0320" autocomplete="off"/>
+        <datalist id="uidlist">
+          <option value="u0050">中等活跃用户</option>
+          <option value="u0001">已读完全部内容（热门兜底）</option>
+          <option value="u0320">冷启动用户</option>
+          <option value="u0100">普通用户</option>
+        </datalist>
+        <button type="button" class="primary" id="btnLogin">进入社群</button>
+      </div>
+      <div class="chips" aria-label="演示账号快捷填入">
+        <button type="button" class="chip" data-fill="u0050">u0050 · 中等活跃</button>
+        <button type="button" class="chip" data-fill="u0001">u0001 · 已读完（热门兜底）</button>
+        <button type="button" class="chip" data-fill="u0320">u0320 · 冷启动</button>
+      </div>
+      <div id="loginMsg" class="msg" role="status" aria-live="polite"></div>
+      <div id="meCard" class="me-card" hidden></div>
+    </div>
+    <div class="panel">
+      <h2>平台数据 <span class="hint">来自 /api/stats（SQLite 计数实时更新）</span></h2>
+      <div class="grid stats" id="statGrid"></div>
     </div>
   </section>
 
-  <section>
-    <h2>发布内容（先审核，再进推荐池）</h2>
-    <div class="row">
-      <input id="txt" placeholder="说点什么，例如：今晚七点图书馆自习，有人一起吗"/>
-      <button onclick="publish()">发布</button>
+  <!-- 页面 2：发布 -->
+  <section class="page" id="page-publish" role="tabpanel" aria-labelledby="tab-publish" hidden>
+    <div class="panel">
+      <h2>发布内容 <span class="hint">先审核：normal 写入已发布内容库；违规被拦截并落库证据片段</span></h2>
+      <label class="sr-only" for="pubText">内容正文</label>
+      <textarea id="pubText" rows="3" maxlength="500" placeholder="说点什么，例如：今晚七点图书馆三楼自习，有人一起吗"></textarea>
+      <div class="chips" id="samples" aria-label="示例内容">
+        <button type="button" class="chip" data-sample="今晚七点图书馆三楼自习，有人一起吗">正常示例</button>
+        <button type="button" class="chip" data-sample="专业代写，第三章课后题包过，加微信">广告示例</button>
+        <button type="button" class="chip" data-sample="宿舍 3 栋 402 钥匙我配了一把，放门口了">隐私示例</button>
+        <button type="button" class="chip" data-sample="楼上真是丢人，滚出社团群">辱骂示例</button>
+      </div>
+      <div class="row">
+        <button type="button" class="primary" id="btnPublish">发布并审核</button>
+        <span class="muted">当前用户：<strong id="pubUser">未登录（匿名）</strong></span>
+        <span class="muted" id="pubCount"></span>
+      </div>
+      <div id="pubResult" class="result" hidden aria-live="polite"></div>
     </div>
-    <div id="auditBox" class="muted" style="margin-top:10px"></div>
+    <div class="panel">
+      <h2>我的发布 <span class="hint">仅审核为 normal 的内容入库展示（/api/posts）</span></h2>
+      <div id="myPosts" class="list"></div>
+    </div>
   </section>
 
-  <section>
-    <h2>推荐流</h2>
-    <div class="row" style="margin-bottom:12px">
-      <select id="k"><option>5</option><option selected>10</option><option>20</option></select>
-      <button onclick="rec()">刷新推荐</button>
-      <span class="muted">每条推荐都附带可核验的理由</span>
+  <!-- 页面 3：推荐流 -->
+  <section class="page" id="page-feed" role="tabpanel" aria-labelledby="tab-feed" hidden>
+    <div class="panel">
+      <h2>推荐流 <span class="hint">每条推荐附带可核验理由（大模型解释模块生成）</span></h2>
+      <div class="row">
+        <label for="k">返回条数 k</label>
+        <select id="k">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="20">20</option>
+        </select>
+        <button type="button" class="primary" id="btnRefreshFeed">刷新推荐</button>
+        <span class="muted">当前用户：<strong id="feedUser">未登录</strong></span>
+        <span class="muted">已过滤已交互内容；重度用户无候选时按热度兜底并标注</span>
+      </div>
+      <div id="feedNote" class="msg" role="status" aria-live="polite"></div>
+      <div class="cards" id="recs"></div>
     </div>
-    <div class="cards" id="recs"></div>
   </section>
 
-  <section>
-    <h2>审核记录</h2>
-    <table><thead><tr><th>内容</th><th>标签</th><th>置信度</th><th>证据</th></tr></thead>
-    <tbody id="logs"></tbody></table>
+  <!-- 页面 4：审核记录 -->
+  <section class="page" id="page-audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
+    <div class="panel">
+      <h2>审核记录 <span class="hint">SQLite 持久化 · 证据片段按 evidence_span 在原文中高亮</span></h2>
+      <div class="row">
+        <div class="seg" role="group" aria-label="按标签筛选审核记录">
+          <button type="button" class="seg-btn active" data-filter="">全部</button>
+          <button type="button" class="seg-btn" data-filter="normal">正常</button>
+          <button type="button" class="seg-btn" data-filter="ad">广告</button>
+          <button type="button" class="seg-btn" data-filter="abuse">辱骂</button>
+          <button type="button" class="seg-btn" data-filter="privacy">隐私</button>
+        </div>
+        <button type="button" class="ghost" id="btnRefreshAudit">刷新</button>
+      </div>
+      <div id="auditSummary" class="muted" style="margin-top:8px"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>时间</th><th>用户</th><th>原文（高亮证据）</th><th>标签</th><th>置信度</th><th>来源 / 状态</th></tr>
+          </thead>
+          <tbody id="auditBody">
+            <tr><td colspan="6" class="muted">加载中…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </section>
 </main>
+
 <script>
-const $=s=>document.querySelector(s);
-async function api(u,o){const r=await fetch(u,o);if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json();}
-async function stats(){const s=await api('/api/stats');$('#stat').textContent=`${s.users} 用户 · ${s.items} 内容 · ${s.interactions} 交互 · ${s.llm_model}`;}
-async function login(){const uid=$('#uid').value.trim();try{const r=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid})});$('#who').textContent='当前：'+r.name;rec();}catch(e){alert(e.message);}}
-async function publish(){const t=$('#txt').value.trim();if(!t)return;try{const r=await api('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});$('#auditBox').innerHTML=`审核结果 <span class="tag ${r.audit.label}">${r.audit.label}</span> 置信度 ${r.audit.confidence} · 证据「${r.audit.evidence}」 · ${r.published?'已发布':'已拦截'}`;$('#txt').value='';logs();}catch(e){alert(e.message);}}
-async function rec(){const uid=$('#uid').value.trim(),k=$('#k').value;try{const list=await api(`/api/recommend?user_id=${uid}&k=${k}`);$('#recs').innerHTML=list.length?list.map(x=>`<div class="card"><div class="t">${x.title}</div><div class="m">${x.category} · 分数 ${x.score}${x.fallback?' · 已读完·热门兜底':''}</div><div class="r">${x.reason}</div></div>`).join(''):'<div class="muted">暂无推荐</div>';}catch(e){$('#recs').innerHTML=`<div class="muted">${e.message}</div>`;}}
-async function logs(){const l=await api('/api/audit?limit=15');$('#logs').innerHTML=l.slice().reverse().map(x=>`<tr><td>${x.text.slice(0,26)}</td><td><span class="tag ${x.label}">${x.label}</span></td><td>${x.confidence}</td><td class="muted">${x.evidence}</td></tr>`).join('');}
-stats();logs();setInterval(stats,15000);
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  var state = {
+    token: localStorage.getItem('campus_token') || '',
+    user: null,
+    auditFilter: ''
+  };
+
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
+
+  // 按 evidence_span=[start,end] 在原文中高亮证据片段（其它文本一律转义）
+  function hl(text, span) {
+    text = String(text == null ? '' : text);
+    if (!Array.isArray(span) || span.length !== 2) return esc(text);
+    var s = Number(span[0]), e = Number(span[1]);
+    if (!(s >= 0 && e > s && e <= text.length)) return esc(text);
+    return esc(text.slice(0, s)) + '<mark>' + esc(text.slice(s, e)) + '</mark>' + esc(text.slice(e));
+  }
+
+  var LABEL_CN = { normal: '正常', ad: '广告', abuse: '辱骂', privacy: '隐私' };
+  var SOURCE_CN = { 'model': '大模型', 'rule-mock': '离线规则替身', 'rule-fallback': '降级规则兜底' };
+  function labelCN(v) { return LABEL_CN[v] || v || '未知'; }
+  function badgeSource(a) {
+    var cls = a.source === 'model' ? 'ok' : (a.degraded ? 'warn' : '');
+    return '<span class="badge ' + cls + '" title="审核来源">' + esc(SOURCE_CN[a.source] || a.source) + '</span>';
+  }
+  function badgeDegraded(a) {
+    if (!a.degraded) return '';
+    return ' <span class="badge warn" title="' + esc(a.degrade_reason || '已降级到离线规则') + '">降级</span>';
+  }
+
+  var toastTimer = null;
+  function toast(msg, bad) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.className = 'toast' + (bad ? ' bad' : '');
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.hidden = true; }, 3200);
+  }
+
+  async function api(path, opt) {
+    opt = opt || {};
+    var headers = { 'Content-Type': 'application/json' };
+    if (state.token) headers['X-Session-Token'] = state.token;
+    if (opt.headers) { Object.keys(opt.headers).forEach(function (k) { headers[k] = opt.headers[k]; }); }
+    var res = await fetch(path, {
+      method: opt.method || 'GET',
+      headers: headers,
+      body: opt.body
+    });
+    var data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!res.ok) {
+      var detail = data && data.detail ? data.detail : ('请求失败 (' + res.status + ')');
+      throw new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));
+    }
+    return data;
+  }
+
+  // ---------- 导航（四页面） ----------
+  var PAGES = ['login', 'publish', 'feed', 'audit'];
+  function showPage(name) {
+    if (PAGES.indexOf(name) < 0) name = 'login';
+    $$('.tab').forEach(function (tab) {
+      var on = tab.dataset.page === name;
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
+    });
+    $$('.page').forEach(function (p) {
+      var on = p.id === 'page-' + name;
+      p.hidden = !on;
+    });
+    if (location.hash !== '#' + name) {
+      try { history.replaceState(null, '', '#' + name); } catch (e) { location.hash = name; }
+    }
+    if (name === 'feed') loadFeed();
+    if (name === 'publish') loadMyPosts();
+    if (name === 'audit') loadAudit();
+  }
+
+  // ---------- 登录页 ----------
+  function setLoginMsg(msg, bad) {
+    var el = $('#loginMsg');
+    el.textContent = msg || '';
+    el.className = 'msg' + (bad ? ' bad' : '');
+  }
+
+  function renderMe() {
+    var card = $('#meCard');
+    var isIn = !!(state.user && state.user.user_id);
+    if (isIn) {
+      var u = state.user;
+      card.hidden = false;
+      card.innerHTML = '<div><div style="font-weight:650">当前登录：' + esc(u.name) + '（' + esc(u.user_id) + '）</div>'
+        + '<div class="muted small">会话 token 已写入 localStorage，审核记录与发布内容持久化到 SQLite</div></div>'
+        + '<button type="button" class="ghost" id="btnLogout">退出登录</button>';
+      $('#btnLogout').onclick = doLogout;
+    } else {
+      card.hidden = true;
+      card.innerHTML = '';
+    }
+    $('#pubUser').textContent = isIn ? (state.user.name + '（' + state.user.user_id + '）') : '未登录（匿名）';
+    $('#feedUser').textContent = isIn ? (state.user.name + '（' + state.user.user_id + '）') : '未登录';
+  }
+
+  async function doLogin() {
+    var uid = $('#uid').value.trim();
+    if (!uid) { setLoginMsg('请输入用户编号', true); return; }
+    var btn = $('#btnLogin');
+    btn.disabled = true;
+    setLoginMsg('正在登录…');
+    try {
+      var r = await api('/api/login', { method: 'POST', body: JSON.stringify({ user_id: uid }) });
+      state.token = r.token;
+      state.user = { user_id: r.user_id, name: r.name };
+      localStorage.setItem('campus_token', r.token);
+      setLoginMsg('登录成功：' + r.name);
+      renderMe();
+      await Promise.all([loadStats(), loadAudit()]);
+      showPage('feed');
+    } catch (e) {
+      setLoginMsg('登录失败：' + e.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function doLogout() {
+    try { await api('/api/logout', { method: 'POST', body: '{}' }); } catch (e) { /* 忽略退出失败 */ }
+    state.token = '';
+    state.user = null;
+    localStorage.removeItem('campus_token');
+    renderMe();
+    renderFeed();
+    setLoginMsg('');
+    toast('已退出登录');
+    await loadStats();
+    showPage('login');
+  }
+
+  async function restoreSession() {
+    if (!state.token) { renderMe(); return; }
+    try {
+      var me = await api('/api/me');
+      state.user = { user_id: me.user_id, name: me.name };
+    } catch (e) {
+      state.token = '';
+      state.user = null;
+      localStorage.removeItem('campus_token');
+    }
+    renderMe();
+  }
+
+  // ---------- 统计 ----------
+  async function loadStats() {
+    try {
+      var s = await api('/api/stats');
+      $('#stat').textContent = s.users + ' 用户 · ' + s.items + ' 内容 · ' + s.interactions + ' 交互 · '
+        + s.llm_backend + '/' + s.llm_model;
+      var cells = [
+        ['用户', s.users], ['内容', s.items], ['交互', s.interactions],
+        ['审核记录', s.audit_total], ['已发布', s.posts_total], ['已拦截', s.blocked_total],
+        ['降级次数', s.degraded_total], ['会话数', s.sessions],
+        ['后端', s.llm_backend], ['模型', s.llm_model]
+      ];
+      $('#statGrid').innerHTML = cells.map(function (c) {
+        return '<div class="stat"><div class="v" style="' + (String(c[1]).length > 10 ? 'font-size:13px;line-height:1.5;margin-top:5px' : '') + '">'
+          + esc(c[1]) + '</div><div class="l">' + esc(c[0]) + '</div></div>';
+      }).join('');
+    } catch (e) {
+      $('#stat').textContent = '统计不可用';
+    }
+  }
+
+  // ---------- 发布页 ----------
+  function updatePubCount() {
+    var t = $('#pubText').value;
+    $('#pubCount').textContent = t.length + ' / 500 字';
+  }
+
+  function renderAuditResult(r, text) {
+    var a = r.audit;
+    var box = $('#pubResult');
+    box.hidden = false;
+    var bits = [
+      '<span class="verdict ' + (r.published ? 'ok' : 'bad') + '">'
+        + (r.published ? '✓ 已发布 · 通过审核' : '✕ 已拦截 · 未发布') + '</span>',
+      '<span class="tag ' + esc(a.label) + '">' + esc(labelCN(a.label)) + ' · ' + esc(a.label) + '</span>',
+      '<span class="muted">置信度 ' + Number(a.confidence).toFixed(2) + '</span>',
+      badgeSource(a),
+      badgeDegraded(a),
+      '<span class="muted">记录 #' + esc(r.record_id) + (r.post_id ? ' · 内容 #' + esc(r.post_id) : '') + '</span>'
+    ];
+    box.innerHTML = '<div class="result-head">' + bits.join('') + '</div>'
+      + '<p class="muted" style="margin:0 0 4px">原文与高亮证据（对应 evidence_span）：</p>'
+      + '<p class="content">' + hl(text, a.evidence_span) + '</p>'
+      + '<p class="muted small" style="margin:0">证据片段「' + esc(a.evidence) + '」'
+      + ' · 触发词 ' + (a.evidence_keyword ? '「' + esc(a.evidence_keyword) + '」' : '无')
+      + ' · 来源 ' + esc(a.source) + ' · 尝试 ' + esc(a.attempts) + ' 次'
+      + ' · 可回溯校验 text[' + a.evidence_span[0] + ':' + a.evidence_span[1] + '] == evidence '
+      + (String(text).slice(a.evidence_span[0], a.evidence_span[1]) === a.evidence ? '✓' : '✗')
+      + (a.degrade_reason ? ' · 降级原因：' + esc(a.degrade_reason) : '') + '</p>';
+  }
+
+  async function doPublish() {
+    var text = $('#pubText').value.trim();
+    if (!text) { toast('请输入要发布的内容', true); $('#pubText').focus(); return; }
+    var btn = $('#btnPublish');
+    btn.disabled = true;
+    try {
+      var body = { text: text };
+      if (state.user) body.user_id = state.user.user_id;
+      var r = await api('/api/publish', { method: 'POST', body: JSON.stringify(body) });
+      renderAuditResult(r, text);
+      $('#pubText').value = '';
+      updatePubCount();
+      toast(r.published ? '审核通过，已发布' : '审核拦截：' + labelCN(r.audit.label), !r.published);
+      await Promise.all([loadStats(), loadMyPosts(), loadAudit()]);
+    } catch (e) {
+      toast('发布失败：' + e.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function loadMyPosts() {
+    var box = $('#myPosts');
+    if (!box) return;
+    try {
+      var uid = state.user ? state.user.user_id : '';
+      var q = '/api/posts?limit=10' + (uid ? '&user_id=' + encodeURIComponent(uid) : '');
+      var list = await api(q);
+      if (!list.length) {
+        box.innerHTML = '<p class="muted" style="margin:0">' + (uid ? '当前用户暂无已发布内容。' : '暂无已发布内容（登录后按用户筛选）。') + '</p>';
+        return;
+      }
+      box.innerHTML = list.map(function (p) {
+        return '<div class="item"><div class="item-head">'
+          + '<span class="tag ' + esc(p.label) + '">' + esc(labelCN(p.label)) + '</span>'
+          + '<span class="muted small">#' + esc(p.post_id) + ' · ' + esc(p.created_at) + ' · ' + esc(p.user_id || '匿名') + '</span>'
+          + '</div><div class="content">' + hl(p.text, p.evidence_span) + '</div>'
+          + '<div class="muted small">证据「' + esc(p.evidence) + '」 · 来源 ' + esc(SOURCE_CN[p.source] || p.source) + '</div></div>';
+      }).join('');
+    } catch (e) {
+      box.innerHTML = '<p class="muted" style="margin:0">' + esc(e.message) + '</p>';
+    }
+  }
+
+  // ---------- 推荐流 ----------
+  function renderFeed() {
+    var box = $('#recs');
+    var note = $('#feedNote');
+    if (!state.user) {
+      note.textContent = '请先到「① 登录」页面选择用户后再查看个性化推荐。';
+      box.innerHTML = '';
+      return;
+    }
+    note.textContent = '';
+    try {
+      var k = Number($('#k').value) || 10;
+      var uid = encodeURIComponent(state.user.user_id);
+      api('/api/recommend?user_id=' + uid + '&k=' + k).then(function (list) {
+        if (!list.length) { box.innerHTML = '<p class="muted">暂无推荐</p>'; return; }
+        box.innerHTML = list.map(function (x) {
+          return '<article class="card"><div class="card-head"><h3>' + esc(x.title) + '</h3>'
+            + '<span class="score" title="推荐分数">score ' + Number(x.score).toFixed(3) + '</span></div>'
+            + '<div class="muted small">' + esc(x.category) + ' · ' + esc(x.item_id)
+            + (x.fallback ? ' · <span class="badge warn" title="已交互完全部内容，按全站热度兜底">已读完 · 热门兜底</span>' : '')
+            + '</div><div class="reason"><span class="reason-label">推荐理由</span>' + esc(x.reason) + '</div></article>';
+        }).join('');
+      }).catch(function (e) {
+        box.innerHTML = '';
+        note.textContent = '加载失败：' + e.message;
+      });
+    } catch (e) {
+      note.textContent = '加载失败：' + e.message;
+    }
+  }
+
+  function loadFeed() { renderFeed(); }
+
+  // ---------- 审核记录页 ----------
+  function auditRow(x) {
+    return '<tr>'
+      + '<td class="nowrap muted">' + esc(String(x.created_at || '').slice(5)) + '</td>'
+      + '<td class="nowrap">' + esc(x.user_id || '匿名') + '</td>'
+      + '<td><div class="content" style="margin:0;font-size:14px">' + hl(x.text, x.evidence_span) + '</div>'
+      + '<div class="muted small">证据「' + esc(x.evidence) + '」'
+      + (x.evidence_keyword ? ' · 触发词「' + esc(x.evidence_keyword) + '」' : ' · 未命中触发词')
+      + ' · text[' + esc(x.evidence_span[0]) + ':' + esc(x.evidence_span[1]) + ']</div></td>'
+      + '<td><span class="tag ' + esc(x.label) + '">' + esc(labelCN(x.label)) + '</span></td>'
+      + '<td class="nowrap">' + Number(x.confidence).toFixed(2) + '</td>'
+      + '<td class="nowrap">' + badgeSource(x)
+      + (x.published ? ' <span class="badge ok">已发布</span>' : ' <span class="badge bad">已拦截</span>')
+      + badgeDegraded(x) + '</td>'
+      + '</tr>';
+  }
+
+  async function loadAudit() {
+    var tbody = $('#auditBody');
+    if (!tbody) return;
+    try {
+      var q = '/api/audit?limit=50' + (state.auditFilter ? '&label=' + encodeURIComponent(state.auditFilter) : '');
+      var list = await api(q);
+      var st = await api('/api/stats');
+      tbody.innerHTML = list.length
+        ? list.map(auditRow).join('')
+        : '<tr><td colspan="6" class="muted">暂无审核记录，去「② 发布」页试一条。</td></tr>';
+      $('#auditSummary').textContent = '当前筛选 ' + list.length + ' 条（' + (state.auditFilter ? labelCN(state.auditFilter) : '全部') + '）'
+        + ' · 全库共 ' + st.audit_total + ' 条审核（已发布 ' + st.posts_total
+        + '，已拦截 ' + st.blocked_total + '，降级 ' + st.degraded_total + '）';
+    } catch (e) {
+      tbody.innerHTML = '<tr><td colspan="6" class="muted">' + esc(e.message) + '</td></tr>';
+    }
+  }
+
+  // ---------- 事件绑定与初始化 ----------
+  function bind() {
+    var tabs = $$('.tab');
+    tabs.forEach(function (tab, idx) {
+      tab.addEventListener('click', function () { showPage(tab.dataset.page); });
+      tab.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          var next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+          next.focus();
+          showPage(next.dataset.page);
+        }
+      });
+    });
+
+    $('#btnLogin').addEventListener('click', doLogin);
+    $('#uid').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+    $$('[data-fill]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $('#uid').value = b.dataset.fill;
+        $('#uid').focus();
+        setLoginMsg('');
+      });
+    });
+
+    $('#btnPublish').addEventListener('click', doPublish);
+    $('#pubText').addEventListener('input', updatePubCount);
+    $$('[data-sample]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $('#pubText').value = b.dataset.sample;
+        updatePubCount();
+        $('#pubText').focus();
+      });
+    });
+
+    $('#btnRefreshFeed').addEventListener('click', loadFeed);
+    $('#k').addEventListener('change', loadFeed);
+
+    $('#btnRefreshAudit').addEventListener('click', loadAudit);
+    $$('.seg-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('.seg-btn').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+        state.auditFilter = b.dataset.filter || '';
+        loadAudit();
+      });
+    });
+  }
+
+  async function init() {
+    bind();
+    renderMe();
+    updatePubCount();
+    await restoreSession();
+    await loadStats();
+    loadAudit();
+    var hash = (location.hash || '').replace('#', '');
+    var start = PAGES.indexOf(hash) >= 0 ? hash : (state.user ? 'feed' : 'login');
+    showPage(start);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
 </script>
 </body>
 </html>

@@ -14,6 +14,13 @@
 - 批处理: POST /api/recommend_batch 一次处理 <=MAX_BATCH 个用户, 复用 payload_cache;
 - 可观测: GET /api/perf 返回每个请求的分阶段耗时(评分/排序过滤/解释/序列化/其他)与计数器;
           POST /api/cache/clear 清空缓存与性能记录(压测前后重置用)。
+
+持久化与四页面闭环（Day 6，app/store.py）:
+- SQLite 落库: 登录会话 sessions、审核记录 audit_records、已发布内容 posts;
+  审核记录保留 evidence/evidence_span/evidence_keyword/source/degraded, 界面按 span 高亮原文;
+- 接口: POST /api/login → token; GET /api/me; POST /api/logout;
+  POST /api/publish 审核后落库(违规拦截、正常入库 posts);
+  GET /api/audit 读库(倒序, 可按 label 筛选); GET /api/posts 已发布内容(可按 user 筛选)。
 """
 import json
 import os
@@ -22,7 +29,7 @@ import time
 from collections import deque
 
 import numpy as np
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
@@ -32,6 +39,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import data as D  # noqa: E402
 import llm_client  # noqa: E402
 import recommend as RC  # noqa: E402
+import store  # noqa: E402
 
 BASE = os.path.join(os.path.dirname(__file__), "..")
 DATA = D.load_all(os.path.join(BASE, "data"))
@@ -43,6 +51,9 @@ for a, b, w in D.social_edges(DATA["social"], N_U):
 
 USER_INDEX = {u["user_id"]: i for i, u in enumerate(DATA["users"])}
 ITEM_BY_ID = {it["item_id"]: it for it in DATA["items"]}
+
+# SQLite 持久化（默认 data/app.db, 可用环境变量 CAMPUS_DB 指定）
+STORE = store.Store(os.getenv("CAMPUS_DB") or os.path.join(BASE, "data", "app.db"))
 
 MAX_K = 50          # 单次返回上限(候选缓存按此截断)
 MAX_BATCH = 100     # 单次批处理用户上限
@@ -56,7 +67,6 @@ ENGINE = {
     "cand_cache": {}, "reason_cache": {}, "payload_cache": {}, "bytes_cache": {},
     "perf": deque(maxlen=PERF_MAX),
     "counters": {},
-    "audit": [],
     "warm_sec": None, "warm_detail": None,
 }
 
@@ -201,21 +211,44 @@ def index():
 
 @app.post("/api/login")
 def login(body: dict):
-    uid = body.get("user_id", "")
+    """登录: 校验用户后创建会话 token（SQLite sessions 表）。"""
+    uid = (body or {}).get("user_id", "") if isinstance(body, dict) else ""
     if uid not in USER_INDEX:
         raise HTTPException(404, "user not found")
+    token = STORE.create_session(uid)
+    return {"user_id": uid, "name": f"用户{uid[1:]}", "token": token}
+
+
+@app.get("/api/me")
+def me(x_session_token: str = Header(default="")):
+    """按请求头 X-Session-Token 返回当前登录用户；无效/过期返回 401。"""
+    uid = STORE.get_session(x_session_token)
+    if not uid:
+        raise HTTPException(401, "not logged in")
     return {"user_id": uid, "name": f"用户{uid[1:]}"}
+
+
+@app.post("/api/logout")
+def logout(body: dict | None = None, x_session_token: str = Header(default="")):
+    """退出登录: 删除会话 token（请求头或 body.token 均可）。"""
+    token = x_session_token or ((body or {}).get("token", "") if isinstance(body, dict) else "")
+    return {"logged_out": STORE.delete_session(token)}
 
 
 @app.post("/api/publish")
 def publish(body: dict):
-    """发布内容: 先过审核, 通过后才进入推荐池。"""
-    text = (body.get("text") or "").strip()
+    """发布内容: 先过审核, 审核结果落库; 仅 normal 写入 posts 进入推荐池。"""
+    text = ((body or {}).get("text") or "").strip() if isinstance(body, dict) else ""
     if len(text) < 4:
         raise HTTPException(400, "text too short")
+    uid = (body.get("user_id") or "") if isinstance(body, dict) else ""
+    if uid and uid not in USER_INDEX:
+        raise HTTPException(404, "user not found")
     res = ENGINE["llm"].moderate(text)
-    ENGINE["audit"].append({"text": text, **res})
-    return {"audit": res, "published": res["label"] == "normal"}
+    published = res["label"] == "normal"
+    rec, post = STORE.record_publish(uid or None, text, res, published)
+    return {"audit": res, "published": published, "record_id": rec["record_id"],
+            "post_id": post["post_id"] if post else None}
 
 
 @app.get("/api/recommend")
@@ -328,13 +361,25 @@ def perf(limit: int = 100):
 
 
 @app.get("/api/audit")
-def audit(limit: int = 20):
+def audit(limit: int = 20, label: str = ""):
+    """审核记录（从 SQLite 读取，最新在前）；label 可筛选 normal/ad/abuse/privacy。"""
     limit = max(1, min(int(limit), 200))
-    return ENGINE["audit"][-limit:]
+    label = label.strip().lower()
+    if label and label not in ("normal", "ad", "abuse", "privacy"):
+        raise HTTPException(400, "invalid label filter")
+    return STORE.list_audits(limit=limit, label=label or None)
+
+
+@app.get("/api/posts")
+def posts(limit: int = 20, user_id: str = ""):
+    """已发布内容（正常审核通过并进入推荐池的内容），最新在前。"""
+    limit = max(1, min(int(limit), 100))
+    return STORE.list_posts(limit=limit, user_id=user_id or None)
 
 
 @app.get("/api/stats")
 def stats():
+    db = STORE.stats()
     return {"users": N_U, "items": N_I, "interactions": len(DATA["inter"]),
             "llm_backend": ENGINE["llm"].backend, "llm_model": ENGINE["llm"].model,
             "warm_sec": ENGINE.get("warm_sec"),
@@ -343,7 +388,10 @@ def stats():
             "cand_cache_size": len(ENGINE["cand_cache"]),
             "score_matrix_ready": ENGINE["S"] is not None,
             "cache_hits": ENGINE["counters"]["cache_hits"],
-            "cache_misses": ENGINE["counters"]["cache_misses"]}
+            "cache_misses": ENGINE["counters"]["cache_misses"],
+            "audit_total": db["audit_total"], "posts_total": db["posts_total"],
+            "blocked_total": db["blocked_total"], "degraded_total": db["degraded_total"],
+            "sessions": db["sessions"]}
 
 
 if __name__ == "__main__":
