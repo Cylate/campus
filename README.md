@@ -1,7 +1,9 @@
-# 校园社群大模型推荐与内容审核平台（课程综合项目基线代码）
+# 校园社群大模型推荐与内容审核平台（课程综合项目）
 
-本代码包是《人工智能》课程综合项目的**起点工程**：可以离线跑通，但故意留了若干与注释不一致的实现，
-需要两人一组在两周内完成功能完善、算法超参数实验与大模型模块改造，并据此撰写实验报告。
+本仓库基于《人工智能》课程综合项目的**起点工程**完成：在保留原始基线的基础上，个人独立完成了 5 项必做内容
+（超参搜索与收敛曲线、SocialMF 冷启动复现与改进、大模型审核模块改造、推荐接口缓存/批处理与 P95 分解、
+四页面可解释界面与 SQLite 持久化）以及健壮性收尾。缺陷定位、修正依据与全部实验数字见
+[`docs/实验记录.md`](docs/实验记录.md)，简表见 §5。
 
 ## 1. 环境
 
@@ -33,12 +35,14 @@ export LLM_BACKEND=zhipu LLM_API_KEY=sk-xxx
 ## 2. 一键复现
 
 ```bash
-python scripts/gen_data.py                 # 生成 D1/D2/D3 数据集到 data/
-python ml/train.py --all                   # 跑全部基线, 结果写入 reports/
+python scripts/gen_data.py --seed 20260101  # 生成 D1–D4 数据集到 data/
+python ml/train.py --all                    # 跑全部基线, 结果写入 reports/
+python scripts/data_report.py               # 数据说明书与标注一致性, 写入 reports/data_manifest.*
 python scripts/exp_lr_search.py            # 逻辑回归网格+随机超参搜索, 写入 logs/lr_search.json 与 reports/hyperparam_lr.*
 python scripts/exp_kmeans_search.py        # K-Means 网格+随机超参搜索, 写入 logs/kmeans_search.json 与 reports/hyperparam_kmeans.*
 python scripts/exp_cold_start.py           # SocialMF 冷启动复现/诊断/改进对比, 写入 logs/cold_start.json 与 reports/cold_start.*
 python scripts/bench_api.py                # 推荐接口缓存/批处理压测与 P95 分解, 写入 logs/perf_p95.json 与 reports/perf_p95.*
+python -m unittest discover -s tests       # 63 项单元测试
 python app/main.py                         # 打开 http://127.0.0.1:8000
 ```
 
@@ -54,7 +58,7 @@ ml/train.py         基线实验入口
 app/main.py         FastAPI 后端（登录会话 / 发布 / 推荐流 / 审核记录 / 已发布内容；预热打分矩阵 + 四级缓存 + /api/recommend_batch + /api/perf）
 app/store.py        SQLite 持久化层（sessions / audit_records 含 evidence_span / posts）
 app/static/         前端页面 index.html（四页面标签：登录 / 发布 / 推荐流 / 审核记录）
-tests/              单元测试（54 项：数据/审核/推荐/超参/冷启动/性能/持久化/页面）
+tests/              单元测试（63 项：数据/审核/推荐/超参/冷启动/性能/持久化/页面/健壮性）
 scripts/gen_data.py 数据生成
 scripts/exp_lr_search.py  逻辑回归网格/随机超参搜索 + 1-SE 选参（5 折 CV, 收敛曲线）
 scripts/exp_kmeans_search.py K-Means 网格/随机超参搜索 + 5 次初始化稳定性（raw/l2 特征对比, 惯性曲线）
@@ -65,6 +69,7 @@ reports/            实验结果（JSON + Markdown）
 reports/figures/    报告插图（SVG：收敛曲线、网格热力图、冷启动对比、P95 耗时分解）
 docs/实验任务书.md   任务书源文件
 docs/界面与持久化说明.md  四页面/接口映射、SQLite 表结构、证据高亮实现与端到端验收记录
+docs/实验记录.md     缺陷 D1–D8 逐条修正依据、全部实验数字、任务书差异对照、分工表与局限
 docs/images/        四页面截图（ui_login / ui_feed / ui_publish_highlight / ui_audit）
 ```
 
@@ -73,15 +78,32 @@ docs/images/        四页面截图（ui_login / ui_feed / ui_publish_highlight 
 ```bash
 python app/main.py                 # 打开 http://127.0.0.1:8000
 CAMPUS_DB=data/demo.db python app/main.py   # 可选：使用独立 SQLite 文件，默认 data/app.db（已 gitignore）
-python -m unittest discover -s tests         # 54 项测试
+python -m unittest discover -s tests         # 63 项测试
 ```
 
 页面闭环：**① 登录**（u0050 / u0001 / u0320 快捷填入，会话 token 存 localStorage）→ **② 发布**（审核结果 + 按 `evidence_span` 在原文中 `<mark>` 高亮证据 + 展示来源/降级/尝试次数；仅 normal 写入「我的发布」）→ **③ 推荐流**（每条带推荐理由与分数，重度用户标注「已读完 · 热门兜底」）→ **④ 审核记录**（SQLite 读取，支持标签筛选，展示原文高亮证据、标签、置信度、来源与已发布/已拦截/降级徽标）。
 
 接口：`POST /api/login`、`GET /api/me`、`POST /api/logout`、`POST /api/publish`、`GET /api/recommend`、`POST /api/recommend_batch`、`GET /api/audit`、`GET /api/posts`、`GET /api/stats`、`GET /api/perf`、`POST /api/cache/clear`。
 
-## 5. 注意
+健壮性（Day 7）：`lifespan` 生命周期（启动预热、关停释放 SQLite）取代废弃 `on_event`；请求体字段类型/长度校验（`text` 4–500 字、`user_id` 字符串、`label` 枚举）与未知用户 404；未预期异常统一 500 JSON 不泄露堆栈；SQLite `busy_timeout=5000` 支持并发写。
+
+## 5. 缺陷修正清单（D1–D8）
+
+| 编号 | 位置 | 问题 → 修正 | 验证 |
+|---|---|---|---|
+| D1 | `ml/recommend.py` SocialMF | 社交正则符号 `+=` 写反 → `-=` | P@10 0.1422→0.1950，冷启动 0.01→0.03 |
+| D2 | `app/main.py` recommend | 候选过滤 `R[i,j]>0` 与注释相反 → `==0`；另加已读完用户热度兜底 | 推荐与已交互重叠 0；u0001 返回 `fallback=true` |
+| D3 | `ml/llm_client.py` extract_evidence | 只取 `text[:12]`、normal 空串 → 命中触发词的最短分句 + `evidence_span`/`evidence_keyword` | 证据回溯 96/200→200/200 |
+| D4 | `ml/llm_client.py` moderate/chat | 解析失败静默 normal → 校验 + 重试（attempts≤3）+ 离线降级标记 `degraded/source/degrade_reason` | 脏输出→重试成功；耗尽→规则兜底不放行 |
+| D5 | `ml/llm_client.py` PROFILES | mock 回落 local 模型名 → 独立 `mock → rule-based-v1` | 默认 `mock/rule-based-v1` |
+| D6 | `scripts/gen_data.py` context | `is_weekend` 实为 `hour>=18` → 改名 `is_evening` | 表头与统计校验 |
+| D7 | `ml/data.py` build_text_matrix | 注释称“词袋+二元特征”而实现仅 unigram → 注释对齐实现（附 bigram 探索） | KNN k=3 0.8711→0.8826，最佳仍 0.8999 |
+| D8 | `ml/llm_client.py` `_mock` | 单字“配”误伤 privacy 模板 → 去“配”、隐私判定提前 | 审核 Acc 0.825→0.920，Macro-F1 0.8091→0.9147 |
+
+逐条提交记录、前后指标与任务书数字差异对照详见 `docs/实验记录.md`。
+
+## 6. 注意
 
 - 报告中出现的每个数字，都应能由 `reports/` 下对应脚本与随机种子复现。
-- 代码中若干处实现与注释不一致，属于项目任务的一部分，请自行定位并在报告中说明修正依据。
 - 本项目数据全部由 `scripts/gen_data.py` 合成，禁止替换为公开数据集冒充自建数据。
+- 原始基线保留在标签 `baseline-v0`，可用 `git diff baseline-v0 main` 查看全部修改。
