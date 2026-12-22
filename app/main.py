@@ -23,14 +23,16 @@
   GET /api/audit 读库(倒序, 可按 label 筛选); GET /api/posts 已发布内容(可按 user 筛选)。
 """
 import json
+import logging
 import os
 import sys
 import time
 from collections import deque
+from contextlib import asynccontextmanager
 
 import numpy as np
 from fastapi import FastAPI, Header, HTTPException
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "ml"))
@@ -57,10 +59,9 @@ STORE = store.Store(os.getenv("CAMPUS_DB") or os.path.join(BASE, "data", "app.db
 
 MAX_K = 50          # 单次返回上限(候选缓存按此截断)
 MAX_BATCH = 100     # 单次批处理用户上限
+MAX_TEXT = 500      # 发布正文长度上限(与前端 textarea maxlength 一致)
 PERF_MAX = 5000     # 性能记录环形缓冲长度
 
-app = FastAPI(title="Campus Rec & Moderation")
-app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
 ENGINE = {
     "rec": None, "llm": llm_client.LLMClient(),
     "S": None, "ranking": None, "pop_order": None,
@@ -87,7 +88,6 @@ def _json_bytes(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
-@app.on_event("startup")
 def _warm():
     """启动预热: 拟合推荐模型 + 预计算打分矩阵/排序(只做一次, 不进入请求路径)。"""
     t0 = time.perf_counter()
@@ -112,6 +112,35 @@ def _warm():
 def _ensure_warm():
     if ENGINE["rec"] is None or ENGINE["S"] is None:
         _warm()
+
+
+@asynccontextmanager
+async def lifespan(app_instance):
+    """应用生命周期（替代已废弃的 on_event 钩子）:
+    - 启动: 预热打分矩阵与排序, 使首个请求不承担全量计算;
+    - 关闭: 释放 SQLite 连接, 避免文件句柄泄漏。
+    """
+    _warm()
+    try:
+        yield
+    finally:
+        try:
+            STORE.close()
+        except Exception:  # pragma: no cover - 关闭失败不影响退出
+            pass
+
+
+app = FastAPI(title="Campus Rec & Moderation", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=os.path.join(BASE, "app", "static")), name="static")
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request, exc):
+    """未预期异常统一返回 500 JSON，不向客户端泄露堆栈；错误摘要写入服务端日志。"""
+    logging.getLogger("campus.app").error("unhandled error: %r", exc)
+    return JSONResponse(status_code=500,
+                        content={"detail": "internal server error",
+                                 "error_type": type(exc).__name__})
 
 
 def _user_index(user_id):
@@ -212,7 +241,12 @@ def index():
 @app.post("/api/login")
 def login(body: dict):
     """登录: 校验用户后创建会话 token（SQLite sessions 表）。"""
-    uid = (body or {}).get("user_id", "") if isinstance(body, dict) else ""
+    if not isinstance(body, dict):
+        raise HTTPException(400, "body must be a JSON object")
+    uid = body.get("user_id")
+    if not isinstance(uid, str) or not uid.strip():
+        raise HTTPException(400, "user_id is required")
+    uid = uid.strip()
     if uid not in USER_INDEX:
         raise HTTPException(404, "user not found")
     token = STORE.create_session(uid)
@@ -222,6 +256,8 @@ def login(body: dict):
 @app.get("/api/me")
 def me(x_session_token: str = Header(default="")):
     """按请求头 X-Session-Token 返回当前登录用户；无效/过期返回 401。"""
+    if not isinstance(x_session_token, str):
+        x_session_token = ""
     uid = STORE.get_session(x_session_token)
     if not uid:
         raise HTTPException(401, "not logged in")
@@ -231,17 +267,31 @@ def me(x_session_token: str = Header(default="")):
 @app.post("/api/logout")
 def logout(body: dict | None = None, x_session_token: str = Header(default="")):
     """退出登录: 删除会话 token（请求头或 body.token 均可）。"""
-    token = x_session_token or ((body or {}).get("token", "") if isinstance(body, dict) else "")
+    token = x_session_token if isinstance(x_session_token, str) else ""
+    if not token and isinstance(body, dict) and isinstance(body.get("token"), str):
+        token = body["token"]
     return {"logged_out": STORE.delete_session(token)}
 
 
 @app.post("/api/publish")
 def publish(body: dict):
     """发布内容: 先过审核, 审核结果落库; 仅 normal 写入 posts 进入推荐池。"""
-    text = ((body or {}).get("text") or "").strip() if isinstance(body, dict) else ""
+    if not isinstance(body, dict):
+        raise HTTPException(400, "body must be a JSON object")
+    raw = body.get("text")
+    if not isinstance(raw, str):
+        raise HTTPException(400, "text must be a string")
+    text = raw.strip()
     if len(text) < 4:
         raise HTTPException(400, "text too short")
-    uid = (body.get("user_id") or "") if isinstance(body, dict) else ""
+    if len(text) > MAX_TEXT:
+        raise HTTPException(400, f"text too long (max {MAX_TEXT})")
+    uid = body.get("user_id")
+    if uid is None:
+        uid = ""
+    if not isinstance(uid, str):
+        raise HTTPException(400, "user_id must be a string")
+    uid = uid.strip()
     if uid and uid not in USER_INDEX:
         raise HTTPException(404, "user not found")
     res = ENGINE["llm"].moderate(text)
@@ -364,6 +414,8 @@ def perf(limit: int = 100):
 def audit(limit: int = 20, label: str = ""):
     """审核记录（从 SQLite 读取，最新在前）；label 可筛选 normal/ad/abuse/privacy。"""
     limit = max(1, min(int(limit), 200))
+    if not isinstance(label, str):
+        raise HTTPException(400, "invalid label filter")
     label = label.strip().lower()
     if label and label not in ("normal", "ad", "abuse", "privacy"):
         raise HTTPException(400, "invalid label filter")
