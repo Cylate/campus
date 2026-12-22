@@ -104,6 +104,8 @@ class Store:
         self._lock = threading.RLock()
         self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
+        # 并发写冲突时等待而非立刻报 database is locked（毫秒）
+        self.conn.execute("PRAGMA busy_timeout=5000")
         if path != ":memory:":
             self.conn.execute("PRAGMA journal_mode=WAL")
         self.conn.executescript(SCHEMA)
