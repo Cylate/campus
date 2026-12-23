@@ -1,0 +1,98 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', padding: '60px 60px', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+    <Box style={{ height: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.2 }}>缺陷定位：8 处注释与实现不一致，逐条修正</Text>
+        <Text style={{ fontSize: 15, color: '#1E4FA8', letterSpacing: 1.5 }}>03 / 缺陷修正</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D6DCE5', width: 1160 }} />
+    <Box style={{ height: 14 }} />
+    <Box style={{ height: 528, flexDirection: 'column', gap: 12 }}>
+        <Box style={{ width: 1160, height: 442, flexDirection: 'column' }}>
+            <Box style={{ height: 42, flexDirection: 'row', alignItems: 'center', background: '#1E4FA8', borderRadius: 8, padding: '0 10px' }}>
+                <Text style={{ width: 56, fontSize: 17, fontWeight: 'bold', color: '#FFFFFF' }}>编号</Text>
+                <Text style={{ width: 186, fontSize: 17, fontWeight: 'bold', color: '#FFFFFF' }}>位置</Text>
+                <Text style={{ width: 496, fontSize: 17, fontWeight: 'bold', color: '#FFFFFF' }}>原实现 → 修正</Text>
+                <Text style={{ width: 392, fontSize: 17, fontWeight: 'bold', color: '#FFFFFF' }}>验证（前后指标）</Text>
+            </Box>
+            <Box style={{ height: 50, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #E5EAF1', padding: '0 10px' }}>
+                <Text style={{ width: 56, fontSize: 16.5, fontWeight: 'bold', color: '#1E4FA8' }}>D1</Text>
+                <Box style={{ width: 186, flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.25 }}>recommend.py</Text>
+                    <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.25 }}>SocialMF.fit</Text>
+                </Box>
+                <Text style={{ width: 496, fontSize: 16, color: '#1A2230', lineHeight: 1.26 }}>社交正则方向写反（+= 推远好友）→ 梯度改为 -=</Text>
+                <Text style={{ width: 392, fontSize: 16, color: '#1A2230', lineHeight: 1.26 }}>P@10 0.1422→0.1950；冷启动 0.01→0.03</Text>
+            </Box>
+            <Box style={{ height: 50, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #E5EAF1', padding: '0 10px', background: '#F7F9FC' }}>
+                <Text style={{ width: 56, fontSize: 16.5, fontWeight: 'bold', color: '#1E4FA8' }}>D2</Text>
+                <Box style={{ width: 186, flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.25 }}>app/main.py</Text>
+                    <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.25 }}>recommend</Text>
+                </Box>
+                <Text style={{ width: 496, fontSize: 16, color: '#1A2230', lineHeight: 1.26 }}>候选过滤 R 大于 0 保留已读 → 等于 0 保留未读 + 热度兜底</Text>
+                <Text style={{ width: 392, fontSize: 16, color: '#1A2230', lineHeight: 1.26 }}>未读重叠 0；10 个重度用户 fallback=true</Text>
+            </Box>
+            <Box style={{ height: 50, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #E5EAF1', padding: '0 10px' }}>
+                <Text style={{ width: 56, fontSize: 16.5, fontWeight: 'bold', color: '#1E4FA8' }}>D3</Text>
+                <Box style={{ width: 186, flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.25 }}>llm_client.py</Text>
+                    <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.25 }}>extract_evidence</Text>
+                </Box>
+                <Text style={{ width: 496, fontSize: 16, color: '#1A2230', lineHeight: 1.26 }}>只返回 text[:12]、normal 为空 → 命中词最短分句 + span</Text>
+                <Text style={{ width: 392, fontSize: 16, color: '#1A2230', lineHeight: 1.26 }}>证据回溯 96/200→200/200；text[s:e]==evidence</Text>
+            </Box>
+            <Box style={{ height: 50, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #E5EAF1', padding: '0 10px', background: '#F7F9FC' }}>
+                <Text style={{ width: 56, fontSize: 16.5, fontWeight: 'bold', color: '#1E4FA8' }}>D4</Text>
+                <Box style={{ width: 186, flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.25 }}>llm_client.py</Text>
+                    <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.25 }}>moderate</Text>
+                </Box>
+                <Text style={{ width: 496, fontSize: 16, color: '#1A2230', lineHeight: 1.26 }}>解析失败当 normal 放行 → 校验 + 重试 ≤2 次 + 降级标记</Text>
+                <Text style={{ width: 392, fontSize: 16, color: '#1A2230', lineHeight: 1.26 }}>脏输出 attempts=2 成功；耗尽标 degraded 并规则兜底</Text>
+            </Box>
+            <Box style={{ height: 50, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #E5EAF1', padding: '0 10px' }}>
+                <Text style={{ width: 56, fontSize: 16.5, fontWeight: 'bold', color: '#1E4FA8' }}>D5</Text>
+                <Box style={{ width: 186, flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.25 }}>llm_client.py</Text>
+                    <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.25 }}>PROFILES</Text>
+                </Box>
+                <Text style={{ width: 496, fontSize: 16, color: '#1A2230', lineHeight: 1.26 }}>缺 mock 配置回落 local → 独立 mock 项，模型名 rule-based-v1</Text>
+                <Text style={{ width: 392, fontSize: 16, color: '#1A2230', lineHeight: 1.26 }}>默认 mock / rule-based-v1 / offline://mock，不再冒充 Qwen</Text>
+            </Box>
+            <Box style={{ height: 50, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #E5EAF1', padding: '0 10px', background: '#F7F9FC' }}>
+                <Text style={{ width: 56, fontSize: 16.5, fontWeight: 'bold', color: '#1E4FA8' }}>D6</Text>
+                <Box style={{ width: 186, flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.25 }}>scripts/gen_data.py</Text>
+                    <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.25 }}>context</Text>
+                </Box>
+                <Text style={{ width: 496, fontSize: 16, color: '#1A2230', lineHeight: 1.26 }}>is_weekend 实取 hour≥18 → 正名 is_evening 并重生成</Text>
+                <Text style={{ width: 392, fontSize: 16, color: '#1A2230', lineHeight: 1.26 }}>晚间占比 25.2%；其余 5 个数据文件逐字节未变</Text>
+            </Box>
+            <Box style={{ height: 50, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #E5EAF1', padding: '0 10px' }}>
+                <Text style={{ width: 56, fontSize: 16.5, fontWeight: 'bold', color: '#1E4FA8' }}>D7</Text>
+                <Box style={{ width: 186, flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.25 }}>ml/data.py</Text>
+                    <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.25 }}>build_text_matrix</Text>
+                </Box>
+                <Text style={{ width: 496, fontSize: 16, color: '#1A2230', lineHeight: 1.26 }}>注释“词袋 + 二元特征”实为 unigram 字频 → 注释对齐实现</Text>
+                <Text style={{ width: 392, fontSize: 16, color: '#1A2230', lineHeight: 1.26 }}>补 bigram 探索：KNN k=3 0.8711→0.8826，仍低于 0.8999</Text>
+            </Box>
+            <Box style={{ height: 50, flexDirection: 'row', alignItems: 'center', padding: '0 10px', background: '#F7F9FC' }}>
+                <Text style={{ width: 56, fontSize: 16.5, fontWeight: 'bold', color: '#1E4FA8' }}>D8</Text>
+                <Box style={{ width: 186, flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.25 }}>llm_client.py</Text>
+                    <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.25 }}>_mock 规则</Text>
+                </Box>
+                <Text style={{ width: 496, fontSize: 16, color: '#1A2230', lineHeight: 1.26 }}>单字“配”误伤 privacy → 去误伤，隐私判定提前</Text>
+                <Text style={{ width: 392, fontSize: 16, color: '#1A2230', lineHeight: 1.26 }}>审核 Acc 0.825→0.920；Macro-F1 0.8091→0.9147</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 62, background: '#F0F5FC', borderRadius: 14, padding: '0 24px', flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={{ fontSize: 19, color: '#0E3F8C', lineHeight: 1.45 }}>修正原则：以注释与任务书约定为准；每处缺陷一个独立 commit，修完核对既有指标不回归；D7 说明补特征不能替代实现修正。</Text>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, right: 60, top: 675, height: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>面向校园社群的大模型推荐与内容审核平台 · 黄锴昊</Text>
+        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>06 / 16</Text>
+    </Box>
+</Slide>
