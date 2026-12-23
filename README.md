@@ -5,6 +5,10 @@
 四页面可解释界面与 SQLite 持久化）以及健壮性收尾。缺陷定位、修正依据与全部实验数字见
 [`docs/实验记录.md`](docs/实验记录.md)，简表见 §5。
 
+**最终交付物**（§7）：实验报告 PDF `deliverables/实验报告_黄锴昊_2025404030210.pdf`（34 页，含分工表与复现索引）、
+答辩 PPT `deliverables/答辩PPT_黄锴昊_2025404030210.pptx`（16 页，源文件在 `deliverables/答辩PPT/`）、
+演示视频脚本 `docs/演示视频脚本.md`、答辩提纲与预设问答 `docs/答辩提纲.md`。
+
 ## 1. 环境
 
 ```bash
@@ -70,7 +74,10 @@ reports/figures/    报告插图（SVG：收敛曲线、网格热力图、冷启
 docs/实验任务书.md   任务书源文件
 docs/界面与持久化说明.md  四页面/接口映射、SQLite 表结构、证据高亮实现与端到端验收记录
 docs/实验记录.md     缺陷 D1–D8 逐条修正依据、全部实验数字、任务书差异对照、分工表与局限
+docs/演示视频脚本.md 3–5 分钟演示视频的分镜、逐字旁白、录制清单与故障备用方案
+docs/答辩提纲.md     8 分钟讲述节奏、核心数字速查、12 道预设问答与现场复现命令
 docs/images/        四页面截图（ui_login / ui_feed / ui_publish_highlight / ui_audit）
+deliverables/       最终交付：实验报告 PDF、答辩 PPT（含 16 页源文件、图表生成脚本、截图素材）与报告源文件
 ```
 
 ## 4. Web 四页面演示（Day 6）
@@ -107,3 +114,22 @@ python -m unittest discover -s tests         # 63 项测试
 - 报告中出现的每个数字，都应能由 `reports/` 下对应脚本与随机种子复现。
 - 本项目数据全部由 `scripts/gen_data.py` 合成，禁止替换为公开数据集冒充自建数据。
 - 原始基线保留在标签 `baseline-v0`，可用 `git diff baseline-v0 main` 查看全部修改。
+
+## 7. 最终交付物与版本（Day 8 · v1.0）
+
+| 交付物 | 路径 | 说明 |
+|---|---|---|
+| 实验报告 PDF | `deliverables/实验报告_黄锴昊_2025404030210.pdf` | 34 页；封面、摘要、目录、9 章正文、参考文献、附录 A–C；含分工表、全部图表与可复现索引 |
+| 答辩 PPT | `deliverables/答辩PPT_黄锴昊_2025404030210.pptx` | 16 页学术风；源 `.slide`、`DESIGN.md`、截图与图表生成脚本 `make_charts.py` 在 `deliverables/答辩PPT/` |
+| 演示视频脚本 | `docs/演示视频脚本.md` | 4 分 20 秒分镜、逐字旁白、录制清单、故障备用方案（视频由本人按脚本录屏提交） |
+| 答辩提纲 | `docs/答辩提纲.md` | 8 分钟节奏、核心数字速查、12 道预设问答、现场抽查复现命令 |
+| 报告源文件 | `deliverables/report/` | `report.html` + `build_report.py`（Edge 打印、目录页码回填、页脚页码与元数据）+ `make_arch.py`（架构图） |
+| 版本控制 | Git 仓库 | 共 59 次提交、7 个 `feature/*` 特性分支合并回 `main`、9 个标签（`baseline-v0`、`day1`–`day7`、`v1.0`）；每个缺陷独立 commit，提交信息含原实现/依据/验证数字 |
+
+重新生成交付物（可选）：
+
+```bash
+cd deliverables/report && python make_arch.py && python build_report.py          # 生成报告 PDF（34 页）
+cd deliverables/答辩PPT && python make_charts.py                                  # 生成 PPT 图表素材
+# PPT 各页 .slide 通过 slidep 逐页写入 答辩PPT.pptx；完成后复制为带姓名的交付文件名
+```
