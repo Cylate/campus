@@ -1,0 +1,32 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 10, background: '#1E4FA8' }} />
+    <Box style={{ position: 'absolute', top: 0, right: 0, width: 404, height: 720, background: '#F0F5FC' }} />
+    <Box style={{ position: 'absolute', top: 104, left: 72, width: 720, flexDirection: 'column' }}>
+        <Text style={{ fontSize: 20, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 1.5, marginBottom: 26 }}>《人工智能》课程综合项目 · 答辩汇报</Text>
+        <Text style={{ fontSize: 58, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.26 }}>面向校园社群的大模型推荐</Text>
+        <Text style={{ fontSize: 58, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.26, marginBottom: 20 }}>与内容审核平台设计与优化</Text>
+        <Text style={{ fontFamily: 'Times New Roman', fontSize: 19, color: '#4A5568', lineHeight: 1.5, marginBottom: 40 }}>Design and Optimization of an LLM-Powered Recommendation and Content Moderation Platform for Campus Communities</Text>
+        <Text style={{ fontSize: 22, color: '#1A2230', lineHeight: 1.7 }}>答辩人：黄锴昊　　<span style={{ color: '#4A5568' }}>学号：2025404030210</span></Text>
+        <Text style={{ fontSize: 22, color: '#1A2230', lineHeight: 1.7 }}>班级：25 计科 1 班　　<span style={{ color: '#4A5568' }}>2026 年 12 月 · 个人独立完成</span></Text>
+        <Text style={{ fontSize: 18, color: '#1E4FA8', lineHeight: 1.6, marginTop: 18 }}>github.com/Cylate/campus</Text>
+    </Box>
+    <Box style={{ position: 'absolute', top: 94, left: 860, width: 376, flexDirection: 'column', gap: 22 }}>
+        <Text style={{ fontSize: 16, color: '#1E4FA8', fontWeight: 'bold', letterSpacing: 2, marginBottom: 4 }}>系统一览</Text>
+        <Box style={{ width: 376, padding: '16px 20px', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0E3F8C' }}>D1–D4 数据底座</Text>
+            <Text style={{ fontSize: 16, color: '#4A5568' }}>5290 交互 · 900 文本 · 971 社交边</Text>
+        </Box>
+        <Box style={{ width: 376, padding: '16px 20px', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0E3F8C' }}>四类模型 · 四种推荐</Text>
+            <Text style={{ fontSize: 16, color: '#4A5568' }}>LR/KNN/NB/CART · ItemKNN/MF/SocialMF</Text>
+        </Box>
+        <Box style={{ width: 376, padding: '16px 20px', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0E3F8C' }}>大模型审核与解释</Text>
+            <Text style={{ fontSize: 16, color: '#4A5568' }}>结构化 JSON · 证据回溯 200/200</Text>
+        </Box>
+        <Box style={{ width: 376, padding: '16px 20px', background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0E3F8C' }}>FastAPI 服务与四页面</Text>
+            <Text style={{ fontSize: 16, color: '#4A5568' }}>预热 · 四级缓存 · 批处理 · SQLite</Text>
+        </Box>
+    </Box>
+</Slide>

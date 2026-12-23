@@ -1,0 +1,67 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', padding: '60px 60px', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+    <Box style={{ height: 520, flexDirection: 'row', gap: 44 }}>
+        <Box style={{ width: 300, flexDirection: 'column', paddingTop: 26 }}>
+            <Text style={{ fontSize: 64, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.15 }}>目录</Text>
+            <Text style={{ fontSize: 18, color: '#1E4FA8', letterSpacing: 3, marginTop: 6 }}>CONTENTS</Text>
+            <Text style={{ fontSize: 20, color: '#4A5568', lineHeight: 1.7, marginTop: 34 }}>五项必做 · 八处缺陷</Text>
+            <Text style={{ fontSize: 20, color: '#4A5568', lineHeight: 1.7 }}>七组实验 · 四个页面</Text>
+            <Text style={{ fontSize: 16, color: '#64748B', lineHeight: 1.6, marginTop: 40 }}>答辩人：黄锴昊</Text>
+            <Text style={{ fontSize: 16, color: '#64748B', lineHeight: 1.6 }}>2025404030210 · 25 计科 1 班</Text>
+        </Box>
+        <Box style={{ width: 816, flexDirection: 'column' }}>
+            <Box style={{ height: 84, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #D6DCE5', gap: 22 }}>
+                <Text style={{ width: 64, fontSize: 26, fontWeight: 'bold', color: '#1E4FA8' }}>01</Text>
+                <Box style={{ flex: 1, flexDirection: 'column', gap: 4 }}>
+                    <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#1A2230' }}>背景、任务与完成度</Text>
+                    <Text style={{ fontSize: 17, color: '#64748B' }}>任务书要求 · 五项必做的完成口径与硬约束对照</Text>
+                </Box>
+                <Text style={{ fontSize: 22, color: '#1E4FA8' }}>→</Text>
+            </Box>
+            <Box style={{ height: 84, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #D6DCE5', gap: 22 }}>
+                <Text style={{ width: 64, fontSize: 26, fontWeight: 'bold', color: '#1E4FA8' }}>02</Text>
+                <Box style={{ flex: 1, flexDirection: 'column', gap: 4 }}>
+                    <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#1A2230' }}>系统架构与数据底座</Text>
+                    <Text style={{ fontSize: 17, color: '#64748B' }}>四层模块 · REST 接口 · SQLite 三表 · D1–D4 数据说明书</Text>
+                </Box>
+                <Text style={{ fontSize: 22, color: '#1E4FA8' }}>→</Text>
+            </Box>
+            <Box style={{ height: 84, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #D6DCE5', gap: 22 }}>
+                <Text style={{ width: 64, fontSize: 26, fontWeight: 'bold', color: '#1E4FA8' }}>03</Text>
+                <Box style={{ flex: 1, flexDirection: 'column', gap: 4 }}>
+                    <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#1A2230' }}>缺陷定位与修正</Text>
+                    <Text style={{ fontSize: 17, color: '#64748B' }}>注释与实现不一致的 D1–D8：原实现 → 修正依据 → 前后指标</Text>
+                </Box>
+                <Text style={{ fontSize: 22, color: '#1E4FA8' }}>→</Text>
+            </Box>
+            <Box style={{ height: 84, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #D6DCE5', gap: 22 }}>
+                <Text style={{ width: 64, fontSize: 26, fontWeight: 'bold', color: '#1E4FA8' }}>04</Text>
+                <Box style={{ flex: 1, flexDirection: 'column', gap: 4 }}>
+                    <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#1A2230' }}>超参数搜索与冷启动改进</Text>
+                    <Text style={{ fontSize: 17, color: '#64748B' }}>LR 44 组 · K-Means 33 组 · 冷启动 8 种方法 × 5 个划分种子</Text>
+                </Box>
+                <Text style={{ fontSize: 22, color: '#1E4FA8' }}>→</Text>
+            </Box>
+            <Box style={{ height: 84, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #D6DCE5', gap: 22 }}>
+                <Text style={{ width: 64, fontSize: 26, fontWeight: 'bold', color: '#1E4FA8' }}>05</Text>
+                <Box style={{ flex: 1, flexDirection: 'column', gap: 4 }}>
+                    <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#1A2230' }}>审核模块改造与性能优化</Text>
+                    <Text style={{ fontSize: 17, color: '#64748B' }}>结构化 JSON · 重试与降级 · 证据回溯 · 缓存 / 批处理 / P95 分解</Text>
+                </Box>
+                <Text style={{ fontSize: 22, color: '#1E4FA8' }}>→</Text>
+            </Box>
+            <Box style={{ height: 84, flexDirection: 'row', alignItems: 'center', gap: 22 }}>
+                <Text style={{ width: 64, fontSize: 26, fontWeight: 'bold', color: '#1E4FA8' }}>06</Text>
+                <Box style={{ flex: 1, flexDirection: 'column', gap: 4 }}>
+                    <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#1A2230' }}>界面闭环、工程化与总结</Text>
+                    <Text style={{ fontSize: 17, color: '#64748B' }}>四个页面 · 63 项测试 · 可复现性对照 · 局限与下一步</Text>
+                </Box>
+                <Text style={{ fontSize: 22, color: '#1E4FA8' }}>→</Text>
+            </Box>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, right: 60, top: 675, height: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>面向校园社群的大模型推荐与内容审核平台 · 黄锴昊</Text>
+        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>02 / 16</Text>
+    </Box>
+</Slide>

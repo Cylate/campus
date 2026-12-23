@@ -1,0 +1,46 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', padding: '60px 60px', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+    <Box style={{ height: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.2 }}>总结：闭环已补齐，边界与下一步同样清楚</Text>
+        <Text style={{ fontSize: 15, color: '#1E4FA8', letterSpacing: 1.5 }}>06 / 总结与展望</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D6DCE5', width: 1160 }} />
+    <Box style={{ height: 14 }} />
+    <Box style={{ height: 528, flexDirection: 'column', gap: 16 }}>
+        <Box style={{ height: 412, flexDirection: 'row', gap: 25 }}>
+            <Box style={{ width: 370, height: 412, background: '#F0F5FC', borderRadius: 14, padding: '16px 20px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 10 }}>已经完成</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 五项必做全部完成，8 处缺陷逐条修正、可追溯</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 超参搜索 77 组配置（LR 44 + K-Means 33）与曲线齐全</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 冷启动 5 种子 0.021 → 0.049；整体 P@10 0.2136</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 审核 Acc 0.920、Macro-F1 0.9147、证据回溯 200/200</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 未命中服务端 P95 8.23×、批处理总耗时 11.92×</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 四页面 + SQLite 端到端 0 错误，63 项测试全过</Text>
+            </Box>
+            <Box style={{ width: 370, height: 412, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '16px 20px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 10 }}>仍存在的局限</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 合成数据 320 用户 × 60 内容，绝对指标不代表真实校园</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 默认审核为 mock 规则替身，真实模型效果需重标重评</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 压测为单机环回、单客户端串行，未做并发压测</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 选做项（GNN、A/B、多样性、对抗、量化）未系统开展</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 特征为字频词袋，未引入语义 embedding 与冷启动问卷</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 未接入真实账号体系，移动端仅完成基础适配</Text>
+            </Box>
+            <Box style={{ width: 370, height: 412, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '16px 20px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 10 }}>下一步</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 接入真实开源模型（Qwen / DeepSeek），评估一致性与降级率</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 多样性 / 新颖性重排，线上反馈闭环（点击、收藏回写）</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 并发压测与候选池、Embedding 检索索引升级</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 冷启动补充问卷与热度校准，做成可配置策略</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 账号体系与可访问性继续完善，形成可上线原型</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 100, background: '#E8EFF8', borderRadius: 14, padding: '0 26px', flexDirection: 'column', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 20.5, color: '#0E3F8C', lineHeight: 1.45 }}>结论：先把实现错误定位清楚，再做可复现、可解释的实验；报告中的每个数字都能回到脚本、随机种子与输出文件。</Text>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, right: 60, top: 675, height: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>面向校园社群的大模型推荐与内容审核平台 · 黄锴昊</Text>
+        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>15 / 16</Text>
+    </Box>
+</Slide>

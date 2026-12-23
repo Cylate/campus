@@ -1,0 +1,46 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', padding: '60px 60px', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+    <Box style={{ height: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.2 }}>冷启动：复现 0.01 现象，混合路由提升到 0.049</Text>
+        <Text style={{ fontSize: 15, color: '#1E4FA8', letterSpacing: 1.5 }}>04 / 推荐与冷启动</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D6DCE5', width: 1160 }} />
+    <Box style={{ height: 14 }} />
+    <Box style={{ height: 528, flexDirection: 'row', gap: 20 }}>
+        <Box style={{ width: 664, height: 528, flexDirection: 'column', gap: 14 }}>
+            <Box style={{ width: 664, height: 400, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '10px 14px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 4 }}>冷启动 P@10：6 种方法 × 5 个划分种子</Text>
+                <Image src="assets/chart_cold.png" style={{ width: 634, height: 333 }} />
+            </Box>
+            <Box style={{ width: 664, height: 114, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 14, padding: '10px 20px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 4 }}>复现对照与负结果</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.5 }}>· 任务书 SocialMF P@10 0.1528 / 冷启动 0.01；原实现复现 0.1422 / 0.010（2/200）</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.5 }}>· 冷用户好友质心：seed42 0.045，但 5 种子 0.020 ± 0.017 不稳定，弃用</Text>
+            </Box>
+        </Box>
+        <Box style={{ width: 476, height: 528, flexDirection: 'column', gap: 12 }}>
+            <Box style={{ width: 476, height: 150, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '10px 18px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 4 }}>现象与诊断</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 20 冷用户，17 留出项（上限 0.085）；原实现 2/200</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 17/17 留出项均在好友训练交互中，社交信号存在</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 但 1–2 条交互训不出隐向量，α=0.6 拉近不足</Text>
+            </Box>
+            <Box style={{ width: 476, height: 176, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '8px 18px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 4 }}>改进方案：HybridSocialMF</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.5 }}>· 冷用户（训练交互少于 3 条）路由至 ItemKNN，避开稀疏隐向量</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.5 }}>· 热用户：SocialMF 与 ItemKNN 按用户 z-score 各 0.5 融合</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.5 }}>· SocialPropagation：(W@R)@S_item，好友画像经余弦 top-30 平滑</Text>
+            </Box>
+            <Box style={{ width: 476, height: 178, background: '#F0F5FC', borderRadius: 14, padding: '10px 18px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#0E3F8C' }}>结果：冷启动 5 种子均值</Text>
+                <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.25 }}>0.021 → 0.049</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.45 }}>Hybrid 整体 P@10 0.2136（ItemKNN 0.2127），R@10 0.706</Text>
+                <Text style={{ fontSize: 15.5, color: '#4A5568', lineHeight: 1.45 }}>SocialPropagation 0.040 可作“好友都在看”的解释信号</Text>
+            </Box>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, right: 60, top: 675, height: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>面向校园社群的大模型推荐与内容审核平台 · 黄锴昊</Text>
+        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>09 / 16</Text>
+    </Box>
+</Slide>
