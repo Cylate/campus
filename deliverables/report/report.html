@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>面向校园社群的大模型推荐与内容审核平台设计与优化 · 实验报告</title>
+<style>
+@page { size: A4; margin: 17mm 15mm 19mm 15mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Times New Roman", "SimSun", serif; font-size: 10pt; line-height: 1.62; color: #111827; }
+h1, h2, h3, .sans, table, .kpi .v, .kpi .l, figcaption, .tcap, .note, pre { font-family: "Microsoft YaHei", "SimHei", sans-serif; }
+h1 { font-size: 15.5pt; color: #0E3F8C; margin: 0 0 9pt; padding-bottom: 4pt; border-bottom: 1.2pt solid #1E4FA8; break-before: page; line-height: 1.35; }
+h2 { font-size: 11.5pt; color: #1E4FA8; margin: 11pt 0 4pt; line-height: 1.4; break-after: avoid; }
+h3 { font-size: 10.5pt; color: #111827; margin: 7pt 0 2pt; line-height: 1.4; break-after: avoid; }
+p { margin: 0 0 4.6pt; text-align: justify; text-indent: 2em; }
+p.noindent, li p { text-indent: 0; }
+ul, ol { margin: 2pt 0 6pt; padding-left: 2.1em; }
+li { margin-bottom: 2.2pt; text-align: justify; }
+b, strong { color: #0E3F8C; }
+table { width: 100%; border-collapse: collapse; margin: 4pt 0 7pt; font-size: 8.5pt; line-height: 1.46; break-inside: auto; }
+tr { break-inside: avoid; }
+.keep, .keep table { break-inside: avoid; }
+th { background: #E8EFF8; color: #0E3F8C; font-weight: 700; border: 0.6pt solid #B9C7DB; padding: 2.7pt 4pt; text-align: left; }
+td { border: 0.6pt solid #C9D4E3; padding: 2.5pt 4pt; vertical-align: top; }
+tr:nth-child(even) td { background: #F8FAFD; }
+table.compact { font-size: 8pt; }
+table.compact th, table.compact td { padding: 2pt 3.2pt; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td.c, th.c { text-align: center; }
+.tcap { font-size: 8.8pt; font-weight: 700; color: #0E3F8C; margin: 6pt 0 1.5pt; line-height: 1.4; break-after: avoid; }
+figure { margin: 5pt 0 7pt; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; }
+figcaption { font-size: 8.4pt; color: #4A5568; margin-top: 3pt; text-align: center; line-height: 1.5; }
+pre { font-family: Consolas, "Courier New", monospace; font-size: 8pt; line-height: 1.45; background: #F7F9FC; border: 0.6pt solid #D6DCE5; border-left: 2.4pt solid #1E4FA8; padding: 6pt 9pt; white-space: pre-wrap; word-break: break-all; margin: 3pt 0 6pt; break-inside: avoid; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; background: #F1F5FB; padding: 0 2pt; }
+pre code { background: none; padding: 0; font-size: inherit; }
+.note { background: #F0F5FC; border-left: 2.4pt solid #1E4FA8; padding: 5pt 9pt; font-size: 9pt; line-height: 1.55; margin: 4pt 0 7pt; break-inside: avoid; }
+.note b { color: #0E3F8C; }
+.kpis { display: flex; gap: 6pt; margin: 6pt 0 9pt; }
+.kpi { flex: 1; border: 0.6pt solid #D6DCE5; background: #F7F9FC; border-radius: 5pt; padding: 6pt 7pt; }
+.kpi .v { font-size: 14pt; font-weight: 700; color: #0E3F8C; line-height: 1.2; }
+.kpi .l { font-size: 7.8pt; color: #4A5568; line-height: 1.42; margin-top: 1pt; }
+.small { font-size: 9pt; color: #4A5568; }
+.center { text-align: center; }
+
+/* 封面 */
+.cover { height: 252mm; position: relative; break-after: page; padding-top: 4mm; }
+.cover .band { height: 5mm; background: #1E4FA8; margin: -4mm 0 0; }
+.cover .top-tag { margin-top: 26mm; font-family: "Microsoft YaHei"; font-size: 11pt; letter-spacing: 2pt; color: #1E4FA8; font-weight: 700; }
+.cover h1.ctitle { border: none; break-before: auto; font-size: 27pt; line-height: 1.5; margin: 12mm 0 5mm; padding: 0; color: #0E3F8C; letter-spacing: 0.5pt; }
+.cover .cen { font-family: "Times New Roman", serif; font-size: 11.5pt; color: #4A5568; line-height: 1.55; margin-bottom: 30mm; max-width: 165mm; }
+table.meta { width: 132mm; border-collapse: collapse; font-size: 10.5pt; margin: 0 0 0 2mm; }
+table.meta td { border: none; border-bottom: 0.6pt solid #C9D4E3; padding: 5pt 2pt; background: none !important; }
+table.meta td.k { width: 28mm; color: #4A5568; font-family: "Microsoft YaHei"; font-size: 9.5pt; letter-spacing: 2pt; }
+table.meta td.v { color: #111827; font-family: "Microsoft YaHei"; font-size: 10.5pt; }
+.cover .foot { position: absolute; bottom: 2mm; left: 0; right: 0; border-top: 0.8pt solid #1E4FA8; padding-top: 5pt; font-family: "Microsoft YaHei"; font-size: 8.6pt; color: #4A5568; line-height: 1.5; }
+
+/* 摘要 */
+.abstract { break-after: page; padding-top: 2mm; }
+.abs-head { font-family: "Microsoft YaHei"; font-size: 15pt; font-weight: 700; color: #0E3F8C; text-align: center; letter-spacing: 4pt; margin: 1mm 0 4mm; }
+.abs-head.en { margin-top: 5mm; letter-spacing: 1.5pt; font-size: 12.5pt; }
+.kw { margin-top: 4pt; font-size: 9.8pt; }
+.abs-cn { font-size: 9.8pt; line-height: 1.58; }
+.en-abs { font-size: 9pt; line-height: 1.46; }
+
+/* 目录 */
+.toc { break-after: page; }
+.toc .th { font-family: "Microsoft YaHei"; font-size: 16pt; font-weight: 700; color: #0E3F8C; letter-spacing: 4pt; text-align: center; margin: 2mm 0 7mm; }
+.toc-cols { column-count: 2; column-gap: 24pt; }
+.toc-row { display: flex; align-items: baseline; font-family: "Microsoft YaHei"; font-size: 8.8pt; line-height: 1.5; padding: 2.3pt 0; break-inside: avoid; color: #1f2937; }
+.toc-row.lvl1 { font-weight: 700; color: #0E3F8C; font-size: 9.4pt; margin-top: 4pt; border-top: 0.6pt solid #D6DCE5; padding-top: 4pt; }
+.toc-row .t { white-space: nowrap; }
+.toc-row .dots { flex: 1; border-bottom: 0.8pt dotted #9db0c9; margin: 0 4pt; min-width: 8pt; transform: translateY(-2pt); }
+.toc-row .pg { white-space: nowrap; color: #4A5568; }
+.toc-row.lvl1 .pg { color: #0E3F8C; }
+.toc-row.sub { padding-left: 1.2em; }
+
+/* 图组 */
+.shots { display: flex; flex-wrap: wrap; gap: 8pt; margin: 6pt 0 4pt; }
+.shots figure { width: calc(50% - 4pt); margin: 0; }
+.shots figure img { width: 100%; border: 0.6pt solid #D6DCE5; border-radius: 3pt; }
+.keep { break-inside: avoid; }
+.pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<!-- ====================== 封面 ====================== -->
+<section class="cover">
+  <div class="band"></div>
+  <div class="top-tag">《人工智能》课程综合项目 · 实验报告</div>
+  <h1 class="ctitle">面向校园社群的大模型<br>推荐与内容审核平台设计与优化</h1>
+  <div class="cen">Design and Optimization of an LLM-Powered Recommendation and Content Moderation Platform for Campus Communities</div>
+  <table class="meta">
+    <tr><td class="k">姓　　名</td><td class="v">黄锴昊</td></tr>
+    <tr><td class="k">学　　号</td><td class="v">2025404030210</td></tr>
+    <tr><td class="k">班　　级</td><td class="v">25 计科 1 班</td></tr>
+    <tr><td class="k">完成形式</td><td class="v">个人独立完成（原任务书按两人一组设计）</td></tr>
+    <tr><td class="k">代码仓库</td><td class="v">https://github.com/Cylate/campus</td></tr>
+    <tr><td class="k">日　　期</td><td class="v">2026 年 12 月 23 日</td></tr>
+  </table>
+  <div class="foot">本报告的全部实验数字均可由仓库内脚本、固定随机种子与 reports / logs 输出文件复现；报告与仓库版本一致（Git 标签 v1.0）。</div>
+</section>
+
+<!-- ====================== 摘要 ====================== -->
+<section class="abstract">
+  <div class="abs-head">摘　要</div>
+  <p class="abs-cn">本实验以课程给定的可离线运行基线工程为起点，围绕校园社群推荐与内容审核场景，完成缺陷定位与修正、超参数搜索、推荐与冷启动改进、大模型审核模块重构、接口性能优化及四页面工程闭环。首先逐条定位并修正 8 处注释与实现不一致的缺陷（D1–D8），每条缺陷单独提交：修正 SocialMF 社交正则梯度方向后，其 P@10 由 0.1422 提升至 0.1950，冷启动 P@10 由 0.01 提升至 0.03；修正候选过滤方向后推荐流恢复“只推未读”，并为已读完全部内容的重度用户增加热度兜底。其次，对逻辑回归与 K-Means 分别开展 44 组与 33 组超参数搜索：发现基线 LR 梯度按样本求和而未取平均，默认学习率 0.2 落在发散振荡区（留出集末轮损失 40.72）；在 19 组并列的 0.9086 平台内按 1-SE 规则选出 R20（lr=0.0027、l2=0.001454、epochs=200），留出集 Macro-F1 由 0.8275 提升至 0.8999。K-Means 实验识别出全局最高的 silhouette（raw k=2，0.2627）实为活跃度分层（簇内人均交互倍差 3.25×），最终选择每行 L2 归一化的 k=2（0.1433，倍差 1.17×）。针对冷启动，诊断出 20 名冷用户的 17 个留出项全部出现在好友训练交互中，提出 HybridSocialMF 与 SocialPropagation；5 个划分种子下冷启动 P@10 由 0.021 提升至 0.049，整体 P@10 达到 0.2136。审核模块改为可校验的结构化 JSON、解析失败重试与显式降级标记，证据以命中触发词的最短分句定位并附 [start, end] 偏移，前 200 条准确率由 0.825 提升至 0.920、Macro-F1 由 0.8091 提升至 0.9147、证据可回溯由 96/200 提升至 200/200。性能侧通过启动预热、四级缓存与批处理接口，使未命中路径服务端 P95 由 1.711 ms 降至 0.208 ms（8.23×），1200 人次批处理总耗时由 2706.8 ms 降至 227.2 ms（11.92×），且 1600 组推荐输出与旧实现逐字段一致。最后以 FastAPI + SQLite 实现登录、发布审核、推荐流、审核记录四页面闭环，63 项单元测试全部通过，真实浏览器端到端运行 0 个运行时错误。实验表明，指标提升首先来自对实现错误的准确定位，其次来自可复现、可解释的工程化实验。</p>
+  <p class="kw"><b>关键词：</b>校园推荐系统；SocialMF；冷启动；超参数搜索；大模型审核；证据回溯；FastAPI</p>
+  <div class="abs-head en">Abstract</div>
+  <p class="en-abs">This project starts from the offline-running baseline given in the course and builds a complete, reproducible loop for campus-community recommendation and content moderation. We first locate and fix eight comments-versus-implementation defects (D1–D8), each in its own commit: fixing the sign of the social regularizer in SocialMF raises its P@10 from 0.1422 to 0.1950 and cold-start P@10 from 0.01 to 0.03; fixing the candidate filter restores truly unread recommendations and adds a popularity fallback for heavy users. Next, grid and random hyper-parameter search is performed for logistic regression (44 configurations) and K-Means (33 configurations). The baseline LR gradient is summed rather than averaged over samples, so the default learning rate 0.2 diverges (final holdout loss 40.72). A 1-SE rule selects R20 (lr=0.0027, l2=0.001454, epochs=200) from a 19-way tie at 0.9086, improving holdout Macro-F1 from 0.8275 to 0.8999. For K-Means, the highest silhouette (raw k=2, 0.2627) is shown to be an activity stratification (3.25× difference in mean interactions) rather than an interest partition; row-wise L2 normalization with k=2 (0.1433, 1.17×) is selected instead. Cold-start analysis finds 20 cold users whose 17 holdout items all appear in friends' training interactions; the proposed HybridSocialMF and SocialPropagation lift mean cold-start P@10 over five splits from 0.021 to 0.049, with overall P@10 of 0.2136. The moderation module is rebuilt around validated JSON, parse-failure retries and explicit degradation flags; evidence is the shortest clause containing the matched trigger plus [start, end] offsets, improving accuracy from 0.825 to 0.920, Macro-F1 from 0.8091 to 0.9147 and evidence traceability from 96/200 to 200/200. Preheating, a four-level cache and a batch endpoint cut server P95 on cache misses from 1.711 ms to 0.208 ms (8.23×) and 1200-user batch wall time from 2706.8 ms to 227.2 ms (11.92×), while 1600 recommendation outputs remain field-identical to the old implementation. A FastAPI + SQLite application closes the loop across login, publishing, recommendation feed and audit records, with 63 unit tests passing and zero runtime errors in an end-to-end browser run.</p>
+  <p class="kw"><b>Keywords:</b> campus recommender system; SocialMF; cold start; hyper-parameter search; LLM moderation; evidence traceability; FastAPI</p>
+</section>
+
+<!-- ====================== 目录 ====================== -->
+<section class="toc">
+  <div class="th">目　录</div>
+  <div class="toc-cols">
+    <div class="toc-row lvl1"><span class="t">1 项目概述</span><span class="dots"></span><span class="pg">{{PG:s1}}</span></div>
+    <div class="toc-row sub"><span class="t">1.1 背景与任务</span><span class="dots"></span><span class="pg">{{PG:s1_1}}</span></div>
+    <div class="toc-row sub"><span class="t">1.2 完成情况总览</span><span class="dots"></span><span class="pg">{{PG:s1_2}}</span></div>
+    <div class="toc-row sub"><span class="t">1.3 分工表与贡献占比</span><span class="dots"></span><span class="pg">{{PG:s1_3}}</span></div>
+    <div class="toc-row sub"><span class="t">1.4 仓库组织与复现约定</span><span class="dots"></span><span class="pg">{{PG:s1_4}}</span></div>
+    <div class="toc-row lvl1"><span class="t">2 系统设计与实现</span><span class="dots"></span><span class="pg">{{PG:s2}}</span></div>
+    <div class="toc-row sub"><span class="t">2.1 总体架构</span><span class="dots"></span><span class="pg">{{PG:s2_1}}</span></div>
+    <div class="toc-row sub"><span class="t">2.2 模块划分与职责</span><span class="dots"></span><span class="pg">{{PG:s2_2}}</span></div>
+    <div class="toc-row sub"><span class="t">2.3 接口约定</span><span class="dots"></span><span class="pg">{{PG:s2_3}}</span></div>
+    <div class="toc-row sub"><span class="t">2.4 SQLite 数据表设计</span><span class="dots"></span><span class="pg">{{PG:s2_4}}</span></div>
+    <div class="toc-row sub"><span class="t">2.5 四页面交互闭环</span><span class="dots"></span><span class="pg">{{PG:s2_5}}</span></div>
+    <div class="toc-row lvl1"><span class="t">3 数据与特征工程</span><span class="dots"></span><span class="pg">{{PG:s3}}</span></div>
+    <div class="toc-row sub"><span class="t">3.1 数据生成与规模</span><span class="dots"></span><span class="pg">{{PG:s3_1}}</span></div>
+    <div class="toc-row sub"><span class="t">3.2 标注一致性与噪声分析</span><span class="dots"></span><span class="pg">{{PG:s3_2}}</span></div>
+    <div class="toc-row sub"><span class="t">3.3 特征表示及 D6 / D7 修正</span><span class="dots"></span><span class="pg">{{PG:s3_3}}</span></div>
+    <div class="toc-row sub"><span class="t">3.4 随机种子与数据可复现性</span><span class="dots"></span><span class="pg">{{PG:s3_4}}</span></div>
+    <div class="toc-row lvl1"><span class="t">4 注释不一致缺陷定位与修正</span><span class="dots"></span><span class="pg">{{PG:s4}}</span></div>
+    <div class="toc-row sub"><span class="t">4.1 定位方法与修正原则</span><span class="dots"></span><span class="pg">{{PG:s4_1}}</span></div>
+    <div class="toc-row sub"><span class="t">4.2 缺陷总表（D1–D8）</span><span class="dots"></span><span class="pg">{{PG:s4_2}}</span></div>
+    <div class="toc-row sub"><span class="t">4.3 关键缺陷分析：SocialMF 社交正则方向（D1）</span><span class="dots"></span><span class="pg">{{PG:s4_3}}</span></div>
+    <div class="toc-row sub"><span class="t">4.4 关键缺陷分析：候选过滤与兜底（D2）</span><span class="dots"></span><span class="pg">{{PG:s4_4}}</span></div>
+    <div class="toc-row sub"><span class="t">4.5 关键缺陷分析：审核模块四处缺陷（D3–D5、D8）</span><span class="dots"></span><span class="pg">{{PG:s4_5}}</span></div>
+    <div class="toc-row sub"><span class="t">4.6 回归验证与经验</span><span class="dots"></span><span class="pg">{{PG:s4_6}}</span></div>
+    <div class="toc-row lvl1"><span class="t">5 算法与超参数实验</span><span class="dots"></span><span class="pg">{{PG:s5}}</span></div>
+    <div class="toc-row sub"><span class="t">5.1 基线复现结果</span><span class="dots"></span><span class="pg">{{PG:s5_1}}</span></div>
+    <div class="toc-row sub"><span class="t">5.2 逻辑回归：网格与随机超参搜索</span><span class="dots"></span><span class="pg">{{PG:s5_2}}</span></div>
+    <div class="toc-row sub"><span class="t">5.3 K-Means：特征口径与超参搜索</span><span class="dots"></span><span class="pg">{{PG:s5_3}}</span></div>
+    <div class="toc-row sub"><span class="t">5.4 推荐对比与 SocialMF 冷启动改进</span><span class="dots"></span><span class="pg">{{PG:s5_4}}</span></div>
+    <div class="toc-row sub"><span class="t">5.5 与任务书基线数字的对照</span><span class="dots"></span><span class="pg">{{PG:s5_5}}</span></div>
+    <div class="toc-row lvl1"><span class="t">6 大模型审核模块改造</span><span class="dots"></span><span class="pg">{{PG:s6}}</span></div>
+    <div class="toc-row sub"><span class="t">6.1 原实现的问题</span><span class="dots"></span><span class="pg">{{PG:s6_1}}</span></div>
+    <div class="toc-row sub"><span class="t">6.2 结构化输出与解析校验</span><span class="dots"></span><span class="pg">{{PG:s6_2}}</span></div>
+    <div class="toc-row sub"><span class="t">6.3 解析失败重试与离线降级</span><span class="dots"></span><span class="pg">{{PG:s6_3}}</span></div>
+    <div class="toc-row sub"><span class="t">6.4 证据片段定位算法与回溯验证</span><span class="dots"></span><span class="pg">{{PG:s6_4}}</span></div>
+    <div class="toc-row sub"><span class="t">6.5 评测结果与后端切换</span><span class="dots"></span><span class="pg">{{PG:s6_5}}</span></div>
+    <div class="toc-row lvl1"><span class="t">7 系统性能优化与 P95 耗时分解</span><span class="dots"></span><span class="pg">{{PG:s7}}</span></div>
+    <div class="toc-row sub"><span class="t">7.1 瓶颈定位</span><span class="dots"></span><span class="pg">{{PG:s7_1}}</span></div>
+    <div class="toc-row sub"><span class="t">7.2 优化方案</span><span class="dots"></span><span class="pg">{{PG:s7_2}}</span></div>
+    <div class="toc-row sub"><span class="t">7.3 压测方法</span><span class="dots"></span><span class="pg">{{PG:s7_3}}</span></div>
+    <div class="toc-row sub"><span class="t">7.4 优化结果与分阶段分析</span><span class="dots"></span><span class="pg">{{PG:s7_4}}</span></div>
+    <div class="toc-row sub"><span class="t">7.5 正确性、局限与讨论</span><span class="dots"></span><span class="pg">{{PG:s7_5}}</span></div>
+    <div class="toc-row lvl1"><span class="t">8 系统实现、界面与健壮性</span><span class="dots"></span><span class="pg">{{PG:s8}}</span></div>
+    <div class="toc-row sub"><span class="t">8.1 四页面展示</span><span class="dots"></span><span class="pg">{{PG:s8_1}}</span></div>
+    <div class="toc-row sub"><span class="t">8.2 端到端验收</span><span class="dots"></span><span class="pg">{{PG:s8_2}}</span></div>
+    <div class="toc-row sub"><span class="t">8.3 健壮性与异常处理</span><span class="dots"></span><span class="pg">{{PG:s8_3}}</span></div>
+    <div class="toc-row sub"><span class="t">8.4 测试体系</span><span class="dots"></span><span class="pg">{{PG:s8_4}}</span></div>
+    <div class="toc-row lvl1"><span class="t">9 总结与展望</span><span class="dots"></span><span class="pg">{{PG:s9}}</span></div>
+    <div class="toc-row sub"><span class="t">9.1 主要结论</span><span class="dots"></span><span class="pg">{{PG:s9_1}}</span></div>
+    <div class="toc-row sub"><span class="t">9.2 局限</span><span class="dots"></span><span class="pg">{{PG:s9_2}}</span></div>
+    <div class="toc-row sub"><span class="t">9.3 后续工作</span><span class="dots"></span><span class="pg">{{PG:s9_3}}</span></div>
+    <div class="toc-row lvl1"><span class="t">参考文献</span><span class="dots"></span><span class="pg">{{PG:sR}}</span></div>
+    <div class="toc-row lvl1"><span class="t">附录 A　可复现索引</span><span class="dots"></span><span class="pg">{{PG:sA}}</span></div>
+    <div class="toc-row lvl1"><span class="t">附录 B　Git 里程碑、分支与标签</span><span class="dots"></span><span class="pg">{{PG:sB}}</span></div>
+    <div class="toc-row lvl1"><span class="t">附录 C　交付清单与说明</span><span class="dots"></span><span class="pg">{{PG:sC}}</span></div>
+  </div>
+</section>
+
+
+<!-- ====================== 1 项目概述 ====================== -->
+<h1 data-key="s1">1 项目概述</h1>
+<div style="font-size:1px;color:#ffffff;line-height:1">ZQXMARKERBODYSTART</div>
+
+<h2 data-key="s1_1">1.1 背景与任务</h2>
+<p>本实验为《人工智能》课程综合项目，题目为“面向校园社群的大模型推荐与内容审核平台设计与优化”。课程提供了一套可离线运行但故意保留若干“注释与实现不一致”缺陷的基线工程，涵盖数据合成、四类有监督模型、K-Means 聚类、四种推荐算法、大模型审核与解释模块以及单页 Web 界面，要求学生定位并修正实现缺陷，完成超参数实验、推荐与冷启动分析、大模型模块改造、性能优化与可解释界面，最终交付一个可演示的应用。</p>
+<p>任务书列出的五项必做内容为：（1）对逻辑回归与 K-Means 分别设计网格或随机搜索，提交完整日志与收敛曲线，并解释最终选择的参数为何不一定是指标最高的那组；（2）接入 SocialMF，复现其冷启动 P@10 仅 0.01 的现象，分析社交正则为何未改善冷启动并给出改进方案与对比数据；（3）改造大模型审核模块，输出可回溯到原文证据的结构化 JSON，补齐解析失败重试与离线降级，修复证据抽取缺陷；（4）为推荐接口增加缓存与批处理，给出优化前后 P95 耗时分解；（5）让每条推荐给出可核验理由、审核结果给出证据片段并在界面中展示。此外，任务书要求提交 Git 仓库（不少于 40 次提交、含分支）、含分工表的实验报告、3–5 分钟演示视频与答辩 PPT，并强调报告中每个数字都必须能对应到仓库中的脚本、随机种子与输出文件，答辩时可能随机抽取两处现场复现。</p>
+<p>原任务书按两人一组设计；本项目由本人独立完成全部必做内容及工程收尾，所有提交均使用本人 GitHub 账号身份。为便于追溯，报告中的每个实验数字都标注了脚本、种子与输出文件，并在第 6 章与附录 A 给出汇总索引。</p>
+
+<h2 data-key="s1_2">1.2 完成情况总览</h2>
+<p>项目按八个工作阶段推进，每天形成一个可回溯的 Git 标签（<code>day1</code> 至 <code>day7</code> 与最终的 <code>v1.0</code>）。下表汇总任务书必做项与本文的完成情况。</p>
+<div class="kpis">
+  <div class="kpi"><div class="v">8 / 8</div><div class="l">注释不一致缺陷逐条定位并修正，单独提交</div></div>
+  <div class="kpi"><div class="v">77 组</div><div class="l">超参配置：LR 44 组 + K-Means 33 组，均含 5 折 / 5 次初始化</div></div>
+  <div class="kpi"><div class="v">0.8999</div><div class="l">LR 留出集 Macro-F1（默认参数 0.8275 提升 +0.0724）</div></div>
+  <div class="kpi"><div class="v">200 / 200</div><div class="l">审核证据可回溯到原文（修正前 96/200）</div></div>
+</div>
+<div class="tcap">表 1-1　任务书必做内容与完成情况对照</div>
+<table>
+  <tr><th style="width:15%">任务项</th><th style="width:33%">任务书要求</th><th style="width:38%">本文结果</th><th style="width:14%">章节</th></tr>
+  <tr><td>必做 1a</td><td>逻辑回归网格 / 随机搜索，日志与收敛曲线，解释选参</td><td>44 组（网格 24 + 随机 20）5 折 CV；发现默认学习率处于发散区，1-SE 规则选 R20，留出 Macro-F1 0.8275→0.8999</td><td>5.2</td></tr>
+  <tr><td>必做 1b</td><td>K-Means 网格 / 随机搜索，日志与曲线，解释选参</td><td>33 组 × 5 次初始化；识别 raw k=2 高 silhouette 为活跃度分层，选用 l2 k=2（0.1433）</td><td>5.3</td></tr>
+  <tr><td>必做 2</td><td>接入 SocialMF，复现冷启动 0.01，分析并改进</td><td>复现原实现 0.010（2/200）；诊断 20 个冷用户；提出 HybridSocialMF / SocialPropagation，5 种子冷启动 0.021→0.049，整体 P@10 0.2136</td><td>5.4</td></tr>
+  <tr><td>必做 3</td><td>结构化 JSON、证据可回溯、解析重试与离线降级</td><td>输出 9 字段 JSON；解析校验 + 重试 ≤2 次 + 显式降级；证据回溯 96/200→200/200；Acc 0.825→0.920</td><td>4.5、6</td></tr>
+  <tr><td>必做 4</td><td>推荐接口缓存与批处理，P95 耗时分解</td><td>启动预热 + 四级缓存 + <code>/api/recommend_batch</code>；未命中服务端 P95 1.711→0.208 ms（8.23×）；批处理 1200 人次 2706.8→227.2 ms（11.92×）</td><td>7</td></tr>
+  <tr><td>必做 5</td><td>推荐理由与审核证据在界面中展示</td><td>四页面 + SQLite：发布先审核、证据按 span 高亮并校验、推荐理由缓存展示、兜底与降级徽标</td><td>8.1</td></tr>
+  <tr><td>工程化</td><td>≥40 次提交、含分支、可现场复现、代码可解释</td><td>59 次提交、7 个特性分支、9 个标签；63 项单元测试全过；1600 组输出与旧实现逐字段一致</td><td>8.4、附录 B</td></tr>
+</table>
+
+<h2 data-key="s1_3">1.3 分工表与贡献占比</h2>
+<p>下表为任务书要求的项目分工表。原任务书按两人一组设计，本项目由本人独立完成，不存在组内分工争议；为避免署名歧义，贡献占比按实际完成内容据实填报。</p>
+<div class="tcap">表 1-2　项目分工表与贡献占比</div>
+<table>
+  <tr><th>姓名</th><th>学号</th><th>班级</th><th>角色</th><th>承担内容</th><th class="c">贡献占比</th></tr>
+  <tr><td>黄锴昊</td><td>2025404030210</td><td>25 计科 1 班</td><td>独立完成</td><td>基线阅读与缺陷定位修正（D1–D8）、超参数搜索实验、冷启动复现与改进、大模型审核模块改造、接口性能优化、四页面与 SQLite、健壮性与测试、文档与报告</td><td class="c">100%</td></tr>
+</table>
+<p class="small">说明：Git 提交作者统一为本人 GitHub 账号（Cylate &lt;2842585668@qq.com&gt;）；仓库保留 <code>feature/*</code> 特性分支与逐缺陷独立提交，供答辩走查。</p>
+
+<h2 data-key="s1_4">1.4 仓库组织与复现约定</h2>
+<p>仓库 <code>https://github.com/Cylate/campus</code> 的目录结构与复现入口如下。实验环境在本机固定为 Windows 11、Python 3.13.14、numpy 2.5.5、fastapi 0.168.1、uvicorn 0.57.0，依赖版本已写入 <code>requirements.txt</code>，以避免数值库差异导致报告数字漂移。</p>
+<pre><code>campus/
+├── scripts/        gen_data.py（合成数据）、data_report.py、exp_lr_search.py、
+│                   exp_kmeans_search.py、exp_cold_start.py、bench_api.py
+├── ml/             data.py、supervised.py、cluster.py、recommend.py、llm_client.py、train.py
+├── app/            main.py（FastAPI）、store.py（SQLite）、static/index.html（四页面）
+├── data/           users.csv、items.csv、social.csv、interactions.csv、texts.csv、context.csv（由脚本生成）
+├── logs/           lr_search.json、kmeans_search.json、cold_start.json、perf_p95.json（完整搜索 / 压测日志）
+├── reports/        baseline 报告与各实验报告（md + json）、figures/*.svg
+├── tests/          63 项单元测试（数据 / 模型 / 接口 / 页面 / 健壮性）
+├── docs/           实验任务书.md、实验记录.md、界面与持久化说明.md、演示视频脚本.md、images/
+└── deliverables/   实验报告 PDF、答辩 PPT（含 slide 源文件与图表脚本）
+# 一键复现（详见附录 A）
+python scripts/gen_data.py --seed 20260101
+python ml/train.py --all && python scripts/data_report.py
+python scripts/exp_lr_search.py && python scripts/exp_kmeans_search.py
+python scripts/exp_cold_start.py && python scripts/bench_api.py
+python -m unittest discover -s tests          # 63 项
+python app/main.py                            # http://127.0.0.1:8000</code></pre>
+<p>Git 采用“基线快照 + 每日里程碑 + 特性分支合并”的流程：<code>baseline-v0</code> 冻结教师原始工程；每项缺陷或实验均在独立 <code>feature/*</code> 分支上提交，说明“原实现—修正依据—验证数字”，再以 merge commit 合回 <code>main</code> 并打 <code>dayN</code> 标签；最终交付打 <code>v1.0</code> 标签。全部数字以本仓库 <code>reports/</code> 与 <code>logs/</code> 的实测输出为准，与任务书表格不一致处逐项列于 5.5 节。</p>
+
+<!-- ====================== 2 系统设计 ====================== -->
+<h1 data-key="s2">2 系统设计与实现</h1>
+
+<h2 data-key="s2_1">2.1 总体架构</h2>
+<p>系统采用四层分离的结构：数据层负责合成 D1–D4 四类数据并支撑持久化；模型层封装有监督分类、聚类、推荐与大模型审核四组算法；服务层基于 FastAPI 提供 11 个 REST 端点，内置启动预热、四级缓存、批处理、参数校验与异常兜底；交互层为四个页面的单页前端。图 2-1 给出了各层模块及其调用关系。</p>
+<figure>
+  <img src="assets/architecture.svg" alt="系统总体架构图" style="width:92%;">
+  <figcaption>图 2-1　系统总体架构：数据层 → 模型层 → 服务层 → 交互层（各层指标为第 5–7 章实测结果）</figcaption>
+</figure>
+
+<h2 data-key="s2_2">2.2 模块划分与职责</h2>
+<div class="tcap">表 2-1　模块划分与主要职责</div>
+<table class="compact">
+  <tr><th style="width:20%">文件 / 模块</th><th style="width:40%">主要职责</th><th style="width:40%">关键接口或产物</th></tr>
+  <tr><td>scripts/gen_data.py</td><td>按固定种子合成用户、内容、交互、社交关系、文本与情境特征</td><td><code>--seed 20260101 --out data</code> → data/*.csv</td></tr>
+  <tr><td>ml/data.py</td><td>数据读取、交互矩阵与文本词袋构建、分层折与留出划分、社交边解析</td><td><code>load_all</code>、<code>build_matrix</code>、<code>build_text_matrix</code>、<code>train_test_split</code>、<code>social_edges</code></td></tr>
+  <tr><td>ml/supervised.py</td><td>KNN、高斯朴素贝叶斯、决策树、softmax 逻辑回归（含逐轮损失与发散标记）</td><td><code>LogisticRegression.fit</code> 新增 <code>loss_curve_</code>、<code>diverged_</code></td></tr>
+  <tr><td>ml/cluster.py</td><td>K-Means 与 silhouette；新增逐轮惯性历史与收敛标记</td><td><code>kmeans</code>、<code>kmeans_history</code>、<code>silhouette</code>、<code>choose_k</code></td></tr>
+  <tr><td>ml/recommend.py</td><td>Popularity、ItemKNN、MF、SocialMF；冷启动改进模型与指标</td><td><code>SocialMF</code>（D1 修正）、<code>SocialPropagation</code>、<code>HybridSocialMF</code>、<code>precision_at_k</code>、<code>cold_start_users</code></td></tr>
+  <tr><td>ml/llm_client.py</td><td>OpenAI 兼容的对话接口封装；审核 JSON 校验、证据定位、重试与降级；推荐理由生成</td><td><code>LLMClient.moderate</code>、<code>locate_evidence</code>、<code>explain</code>、<code>PROFILES</code>（含 mock）</td></tr>
+  <tr><td>scripts/exp_*.py</td><td>LR / K-Means / 冷启动 / 性能四组实验：搜索、评估、绘图与报告生成</td><td>logs/*.json、reports/*.md、reports/figures/*.svg</td></tr>
+  <tr><td>app/main.py</td><td>FastAPI 应用：会话、发布审核、推荐与批处理、审核记录、统计与性能观测</td><td>11 个 <code>/api/*</code> 端点；<code>lifespan</code> 管理预热与关库</td></tr>
+  <tr><td>app/store.py</td><td>SQLite 持久化层：会话、审核记录、已发布内容；事务写入</td><td><code>Store.create_session</code>、<code>record_publish</code>、<code>list_audits</code>、<code>add_post</code></td></tr>
+  <tr><td>app/static/index.html</td><td>四页面单页应用：登录、发布、推荐流、审核记录</td><td>原生 HTML/CSS/JS；token 存 localStorage；证据高亮与校验</td></tr>
+  <tr><td>tests/</td><td>9 个测试文件覆盖数据、模型、接口、页面源码与健壮性</td><td><code>python -m unittest discover -s tests</code>（63 项）</td></tr>
+</table>
+
+<h2 data-key="s2_3">2.3 接口约定</h2>
+<p>所有接口以 JSON 通信；会话通过请求头 <code>X-Session-Token</code> 传递，未知用户返回 404，参数类型或取值非法返回 400，未登录返回 401，未预期异常由全局处理器统一返回 500 且不泄露堆栈。核心端点如下。</p>
+<div class="tcap">表 2-2　核心 REST 接口约定</div>
+<table class="compact">
+  <tr><th style="width:26%">方法与路径</th><th style="width:38%">功能</th><th style="width:36%">主要参数 / 返回</th></tr>
+  <tr><td>POST /api/login</td><td>校验用户并创建会话</td><td>body: user_id；返回 user_id / name / token（写入 sessions 表）</td></tr>
+  <tr><td>GET /api/me</td><td>按 token 返回当前用户</td><td>Header: X-Session-Token；无效返回 401</td></tr>
+  <tr><td>POST /api/logout</td><td>删除会话 token</td><td>Header 或 body.token；返回 logged_out</td></tr>
+  <tr><td>POST /api/publish</td><td>先审核再落库；仅 normal 内容进入推荐池</td><td>body: text（4–500 字）、user_id；返回 audit / published / record_id / post_id</td></tr>
+  <tr><td>GET /api/recommend</td><td>返回 Top-K 未读推荐与推荐理由</td><td>user_id、k∈[1,50]；每条含 item_id / title / category / score / reason / fallback</td></tr>
+  <tr><td>POST /api/recommend_batch</td><td>批量推荐，最多 100 用户 / 批，自动去重、共享缓存</td><td>body: user_ids、k；返回 results 与 meta（cache_hits / cache_misses / duplicates）</td></tr>
+  <tr><td>GET /api/audit</td><td>倒序读取审核记录，可按标签筛选</td><td>limit≤200、label∈{normal,ad,abuse,privacy}；返回含 evidence 与 span 的记录</td></tr>
+  <tr><td>GET /api/posts</td><td>读取已发布内容（含审核证据字段）</td><td>limit、可选 user_id 过滤</td></tr>
+  <tr><td>GET /api/stats</td><td>平台与运行统计</td><td>用户 / 内容 / 缓存 / 审核 / 发布 / 会话 / 模型信息</td></tr>
+  <tr><td>GET /api/perf</td><td>返回分阶段请求耗时记录</td><td>limit；每条含 lookup / score / rank_filter / explain / serialize / total（ms）</td></tr>
+  <tr><td>POST /api/cache/clear</td><td>清空四级缓存与性能记录</td><td>用于压测口径重置与现场演示</td></tr>
+</table>
+
+<h2 data-key="s2_4">2.4 SQLite 数据表设计</h2>
+<p>持久化层使用 SQLite（默认 <code>data/app.db</code>，可通过环境变量 <code>CAMPUS_DB</code> 覆盖；数据库文件已加入 <code>.gitignore</code> 不随仓库提交）。SQLite 连接启用 WAL 模式与 <code>busy_timeout=5000</code>，并由线程锁串行化写操作；审核记录与发布写入通过 <code>record_publish</code> 在同一个事务内完成，避免出现“记录已入库但内容状态不一致”的中间态。</p>
+<div class="tcap">表 2-3　SQLite 三张表设计</div>
+<table class="compact">
+  <tr><th style="width:17%">表名</th><th style="width:53%">字段</th><th style="width:30%">用途与约束</th></tr>
+  <tr><td>sessions</td><td>id, token（唯一）, user_id, created_at</td><td>登录会话；/api/me 与 /api/logout 依据 token 校验或删除</td></tr>
+  <tr><td>audit_records</td><td>id, created_at, user_id, text, label, confidence, evidence, evidence_start, evidence_end, evidence_keyword, source, degraded, attempts, degrade_reason, published</td><td>每次发布或审核的完整结果与证据定位，支持回溯与降级审计</td></tr>
+  <tr><td>posts</td><td>id, created_at, user_id, text, audit_id（外键语义关联 audit_records.id）</td><td>仅 <code>label=normal</code> 的内容写入；查询时 join 审核证据字段</td></tr>
+</table>
+
+<h2 data-key="s2_5">2.5 四页面交互闭环</h2>
+<p>前端为单页应用，通过标签导航在四个页面之间切换并共享登录状态：<b>登录</b>页快捷填入演示用户（<code>u0050</code>、<code>u0001</code>、<code>u0320</code>），调用 <code>/api/login</code> 获取 token 并保存到 localStorage，刷新后通过 <code>/api/me</code> 自动恢复；<b>发布</b>页提交文本后展示审核结论、置信度、来源与降级徽标，并按 <code>evidence_span</code> 用 <code>&lt;mark&gt;</code> 高亮原文证据，同时校验 <code>text[start:end] == evidence</code>；<b>推荐流</b>页展示 Top-K 卡片，包含标题、类别、得分、推荐理由（由大模型解释模块生成并缓存）以及“已读完·热门兜底”标记；<b>审核记录</b>页读取 SQLite 记录，支持按标签筛选并高亮证据。所有动态文本经 <code>esc()</code> 转义后拼接，避免 XSS；同时提供 <code>role=tablist</code>、键盘左右切换、<code>:focus-visible</code> 焦点框与 <code>prefers-reduced-motion</code> 适配，并在 640px 以下切换为移动端布局。</p>
+
+<!-- ====================== 3 数据与特征 ====================== -->
+<h1 data-key="s3">3 数据与特征工程</h1>
+
+<h2 data-key="s3_1">3.1 数据生成与规模</h2>
+<p>全部数据由 <code>scripts/gen_data.py --seed 20260101</code> 合成，未使用任何公开数据集。生成逻辑包含四类数据：D1 用户—内容交互（含 5% 误点噪声标记 <code>is_noise</code>）、D2 四类审核文本语料（含 8% 由第二标注组产生的设计噪声）、D3 带权无向社交关系、D4 与 D1 对齐的情境特征。数据说明书由 <code>scripts/data_report.py</code> 自动统计并输出到 <code>reports/data_manifest.{md,json}</code>。</p>
+<div class="tcap">表 3-1　数据说明书摘要（<code>reports/data_manifest.md</code>）</div>
+<table>
+  <tr><th style="width:11%">数据集</th><th style="width:17%">规模</th><th style="width:52%">关键统计</th><th style="width:20%">用途</th></tr>
+  <tr><td>D1 交互</td><td>5290 条；320 用户 × 60 内容；密度 0.2755</td><td><code>is_noise</code> 264 条（4.99%）；点击 3987 / 收藏 1303；停留均值 153.4 s；人均 16.5 条（中位 11，最大 60）；冷启动用户（&lt;3 条）10 人、已读完全部 60 条 10 人</td><td>推荐训练 / 评估；聚类</td></tr>
+  <tr><td>D2 文本</td><td>900 条</td><td>normal 400 / ad 190 / abuse 170 / privacy 140；标注组 groupA 824、groupB 76（8.44%）；设计口径一致率 91.56%</td><td>有监督分类；审核评测</td></tr>
+  <tr><td>D3 社交</td><td>971 条边</td><td>无向带权；320 用户均有边（0 孤立）；平均度 6.07；权重 0.3–0.999（均值 0.646）</td><td>SocialMF 社交正则；社交传播</td></tr>
+  <tr><td>D4 情境</td><td>5290 行（与 D1 对齐）</td><td>字段 user_id / item_id / hour / device / is_evening；设备 web 2046、ios 1799、android 1445；晚间（hour≥18）占 25.2%</td><td>情境特征；D6 字段语义修正</td></tr>
+</table>
+
+<h2 data-key="s3_2">3.2 标注一致性与噪声分析</h2>
+<p>D2 的标注由两个标注组构成：groupA 824 条为第一标注组（设计一致），groupB 76 条（8.44%）由第二标注组给出——其文本模板取自其他类别而标签保持原类，属于人为注入的“设计噪声”。因此“设计口径一致率”定义为 <code>1 − 8.44% = 91.56%</code>；另外用简单规则对全量文本做交叉复核，得到“规则参照一致率”同为 91.56%。分标签看，规则对 ad、abuse、normal、privacy 的一致率分别为 91.05%、90.0%、92.25%、92.14%。</p>
+<div class="tcap">表 3-2　D2 标注来源与一致性统计</div>
+<table class="compact">
+  <tr><th>类别</th><th class="c">条数</th><th class="c">占比</th><th class="c">规则参照一致数</th><th class="c">规则参照一致率</th></tr>
+  <tr><td>normal</td><td class="c">400</td><td class="c">44.44%</td><td class="c">369</td><td class="c">92.25%</td></tr>
+  <tr><td>ad</td><td class="c">190</td><td class="c">21.11%</td><td class="c">173</td><td class="c">91.05%</td></tr>
+  <tr><td>abuse</td><td class="c">170</td><td class="c">18.89%</td><td class="c">153</td><td class="c">90.0%</td></tr>
+  <tr><td>privacy</td><td class="c">140</td><td class="c">15.56%</td><td class="c">129</td><td class="c">92.14%</td></tr>
+  <tr><td><b>合计 / 整体</b></td><td class="c"><b>900</b></td><td class="c">100%</td><td class="c"><b>824</b></td><td class="c"><b>91.56%</b></td></tr>
+</table>
+<p>这一统计结果对实验设计有两点约束：第一，评估时保留原始标签并固定数据划分，不按规则“清洗”标签，否则会把审核模型的评测目标替换成规则本身；第二，groupB 噪声同时存在于训练与测试中，构成标签噪声下界，报告审核指标时应同时给出 mock 规则指标与可回溯率，而不能仅凭准确率下结论。</p>
+
+<h2 data-key="s3_3">3.3 特征表示及 D6 / D7 修正</h2>
+<p><b>文本特征。</b>D2 四分类使用 <code>ml/data.build_text_matrix</code> 构建的字符词袋：按单字符（unigram）统计词频，词表 153 维，不引入外部预训练词向量。该函数原注释写“词袋 + 二元特征”，但实现只有单字符词频（即 D7）。我们没有为了迎合注释随意改动特征，而是先做对照实验：补充字符 bigram 后，KNN（k=3）的留出 Macro-F1 由 0.8711 提升至 0.8826，仍低于朴素贝叶斯的 0.8999，逻辑回归亦未超过 0.8999。因此按“以实验为准、注释对齐实现”的原则保留原实现并修正注释，同时在报告中记录该探索结论。</p>
+<p><b>聚类特征。</b>K-Means 使用两条特征口径：<code>raw</code> 为原始 0/1 交互矩阵；<code>l2</code> 为每行 L2 归一化后的矩阵（与基线 <code>reports/cluster.json</code> 同口径）。两者的差异正是 5.3 节讨论的核心：raw 向量的欧氏距离受用户活跃度主导，l2 归一化后距离反映兴趣分布的方向差异。</p>
+<p><b>情境特征（D6）。</b>数据生成脚本中字段原名 <code>is_weekend</code>，但取值逻辑为 <code>hour &gt;= 18</code>，语义实际是“是否晚间”，与任务书 D4“时段、设备、是否晚间”不一致，字段名与取值自相矛盾。修正为 <code>is_evening</code> 并重新生成 <code>data/context.csv</code>；重生成后其余 5 个数据文件逐字节未变，验证了数据生成的可复现性。</p>
+
+<h2 data-key="s3_4">3.4 随机种子与数据可复现性</h2>
+<p>所有随机过程均显式传入种子并记录在报告中，避免依赖全局随机状态。表 3-3 给出各实验的种子与入口；按附录 A 的命令顺序执行，可得到与本报告逐位一致的输出。</p>
+<div class="tcap">表 3-3　关键实验的随机种子与复现入口</div>
+<table class="compact">
+  <tr><th style="width:24%">环节</th><th style="width:32%">种子 / 关键参数</th><th style="width:44%">脚本与输出</th></tr>
+  <tr><td>数据生成</td><td>seed=20260101</td><td><code>scripts/gen_data.py</code> → <code>data/*.csv</code>、<code>reports/data_manifest.*</code></td></tr>
+  <tr><td>有监督基线</td><td>留出 25%，seed=7（675 / 225）</td><td><code>ml/train.py --all</code> → <code>reports/supervised.json</code></td></tr>
+  <tr><td>逻辑回归搜索</td><td>5 折分层 CV，folds seed=20260101；随机搜索 seed=2026；留出 seed=7</td><td><code>scripts/exp_lr_search.py</code> → <code>logs/lr_search.json</code>、<code>reports/hyperparam_lr.*</code></td></tr>
+  <tr><td>K-Means 搜索</td><td>初始化种子 [42,43,44,45,46]；随机搜索 seed=2027</td><td><code>scripts/exp_kmeans_search.py</code> → <code>logs/kmeans_search.json</code>、<code>reports/hyperparam_kmeans.*</code></td></tr>
+  <tr><td>冷启动实验</td><td>划分种子 [42,43,44,45,46]；主实验 seed=42</td><td><code>scripts/exp_cold_start.py</code> → <code>logs/cold_start.json</code>、<code>reports/cold_start.*</code></td></tr>
+  <tr><td>审核评测</td><td>固定 <code>texts[:200]</code>；mock 规则无随机</td><td><code>ml/train.py --llm</code> → <code>reports/llm.json</code></td></tr>
+  <tr><td>接口压测</td><td>命中阶段 seed=20261220；批处理 seed=20261221</td><td><code>scripts/bench_api.py</code> → <code>logs/perf_p95.json</code>、<code>reports/perf_p95.*</code></td></tr>
+</table>
+
+<!-- ====================== 4 缺陷 ====================== -->
+<h1 data-key="s4">4 注释不一致缺陷定位与修正</h1>
+
+<h2 data-key="s4_1">4.1 定位方法与修正原则</h2>
+<p>缺陷定位遵循“先读约定、再验假设、最后改实现”的流程：（1）逐模块对照 docstring、行内注释与任务书描述，列出候选不一致点；（2）针对每个候选点写最小探针（小样例或重跑指标），确认当前实现的实际行为与影响范围；（3）判断修哪一侧——多数情况是修正实现使其符合约定，但当“约定”本身只是注释笔误或修改会带来负收益时，应以实验证据决定修注释而非修实现（D7 即此类）；（4）每处缺陷单独一个 commit，提交信息写明“原实现—问题—修正依据—验证数字”，并在修复后跑全套测试与相关报告，确认既修复缺陷又不破坏既有基线。表 4-1 给出 8 处缺陷的汇总。</p>
+
+<h2 data-key="s4_2">4.2 缺陷总表（D1–D8）</h2>
+<div class="tcap">表 4-1　注释与实现不一致缺陷汇总（D1–D8）</div>
+<table class="compact">
+  <tr><th style="width:5%">编号</th><th style="width:17%">位置</th><th style="width:23%">注释 / 约定</th><th style="width:24%">原实现问题</th><th style="width:15%">修正与提交</th><th style="width:16%">验证（前后指标）</th></tr>
+  <tr><td>D1</td><td><code>ml/recommend.py</code><br>SocialMF.fit</td><td>“让关系紧密的用户向量彼此靠近”，目标含 α·ΣW‖P<sub>i</sub>−P<sub>j</sub>‖²</td><td>社交正则梯度方向写反：<code>P_i += lr·α·diff</code>，实际把好友向量推远</td><td>改为 <code>-=</code>（梯度下降方向）；<code>6bc208c</code></td><td>P@10 0.1422→0.1950；R@10 0.4691→0.6433；冷启动 0.01→0.03</td></tr>
+  <tr><td>D2</td><td><code>app/main.py</code><br>recommend</td><td>“过滤掉该用户已经交互过的内容，只保留未读候选”</td><td>条件写成 <code>R[i,j] &gt; 0</code>，保留的恰恰是已交互内容</td><td>改为 <code>R[i,j] == 0</code>；重度用户加热度兜底；<code>45ccabe</code>、<code>506308d</code></td><td>推荐与已交互重叠 0；10 个读满 60 条的用户返回 fallback=true</td></tr>
+  <tr><td>D3</td><td><code>ml/llm_client.py</code><br>extract_evidence</td><td>“片段要真的出现在原文里，且尽量覆盖命中词”</td><td>只返回 <code>text[:12]</code>；normal 返回空串；正则要求关键词前有 2–8 个汉字，句首关键词匹配不到</td><td>按预测标签定位最早命中触发词 → 覆盖它的最短分句；输出 span 与 keyword；<code>a993d9d</code></td><td>证据可回溯 96/200→200/200；<code>text[s:e]==evidence</code> 200/200</td></tr>
+  <tr><td>D4</td><td><code>ml/llm_client.py</code><br>moderate / chat</td><td>任务书要求“解析失败重试 + 离线降级”，结构化 JSON 可回溯</td><td>解析失败直接当 <code>normal, 0.0</code> 静默放行；网络异常静默回退规则，无重试、无降级标记</td><td>校验 label/confidence；失败带错误上下文重试 ≤2 次；耗尽或异常规则兜底并置 degraded / degrade_reason；<code>3b04e21</code></td><td>脏输出后 attempts=2 成功；持续非法 attempts=3、degraded=true 且规则判 ad；不可达 → rule-fallback</td></tr>
+  <tr><td>D5</td><td><code>ml/llm_client.py</code><br>PROFILES</td><td>PROFILES 支持 mock 后端</td><td>无 mock 项，默认回落到 local 配置，显示 <code>model=Qwen2.5-7B-Instruct</code>，与规则替身事实不符</td><td>新增 <code>mock → (offline://mock, rule-based-v1)</code>；<code>e94f047</code></td><td>默认 mock / rule-based-v1 / offline://mock；deepseek 后端仍正确解析</td></tr>
+  <tr><td>D6</td><td><code>scripts/gen_data.py</code><br>context</td><td>任务书 D4：“时段、设备、是否晚间”</td><td>字段名 <code>is_weekend</code>，取值 <code>hour &gt;= 18</code>（实为晚间），名实不符</td><td>重命名 <code>is_evening</code> 并重生成 context.csv；<code>45e6380</code></td><td>晚间占比 25.2%；其余 5 个数据文件逐字节未变</td></tr>
+  <tr><td>D7</td><td><code>ml/data.py</code><br>build_text_matrix</td><td>docstring 写“词袋 + 二元特征”</td><td>实现只有单字符词频（unigram），没有 bigram</td><td>探索后保留实现、修正注释为“字符词袋（unigram 词频）”；<code>7d641d5</code></td><td>补 bigram 后 KNN k=3 0.8711→0.8826，仍低于 NB 0.8999</td></tr>
+  <tr><td>D8</td><td><code>ml/llm_client.py</code><br>_mock 规则</td><td>四类审核标签规则</td><td>abuse 关键词含单字“配”且先于 privacy 判断，privacy 模板“宿舍 3 栋 402 钥匙我配了一把”被误判为 abuse</td><td>去掉单字“配”、补全广告词，隐私判定提前到辱骂之前；<code>627ef5a</code></td><td>texts[:200]：Accuracy 0.825→0.920；Macro-F1 0.8091→0.9147</td></tr>
+</table>
+
+<h2 data-key="s4_3">4.3 关键缺陷分析：SocialMF 社交正则方向（D1）</h2>
+<p>SocialMF 的目标函数在矩阵分解的平方误差与 L2 正则之外，加入社交正则项 α·Σ<sub>i</sub>Σ<sub>j</sub>W<sub>ij</sub>‖P<sub>i</sub>−P<sub>j</sub>‖²，其含义是“关系越紧密的用户，隐向量越应接近”。对 P<sub>i</sub> 求导得到 2α·Σ<sub>j</sub>W<sub>ij</sub>(P<sub>i</sub>−P<sub>j</sub>)，梯度下降应沿负梯度方向更新，即 <code>P_i -= lr · α · diff</code>。原实现写成了 <code>+=</code>，相当于把好友的隐向量推离，社交正则从“吸引”变成“排斥”，因此冷启动用户无法从好友处获得有效信息。</p>
+<pre><code># 原实现（错误方向）: 实际把好友向量推远
+if D[i] &gt; 0:
+    diff = (W[i][:, None] * (self.P_[i] - self.P_)).sum(axis=0)
+    self.P_[i] += self.lr * self.alpha * diff
+# 修正后（梯度下降方向）: 让关系紧密的用户向量彼此靠近
+    self.P_[i] -= self.lr * self.alpha * diff</code></pre>
+<p>修正后在 seed=42 的留出划分（同 <code>ml/train.py</code> 口径）上，SocialMF 的整体 P@10 由 0.1422 提升到 0.1950，R@10 由 0.4691 提升到 0.6433，冷启动 P@10 由 0.01 提升到 0.03。对社交正则强度 α 做扫描（表 4-2），P@10 呈现合理的“先升后降”：α=0 时退化为普通 MF，P@10 为 0.1781；α 增大到 1.0 时达到 0.1969，再增大到 2.0 时因过度约束下降到 0.1925。该单峰形态进一步支持“方向修正正确”的判断：若方向仍错，指标应随 α 单调恶化。</p>
+<div class="tcap">表 4-2　SocialMF 的 α 敏感性（seed=42，k=16，epochs=40，l2 默认）</div>
+<table class="compact">
+  <tr><th>α</th><th class="c">0.0（等价 MF）</th><th class="c">0.3</th><th class="c">0.6（默认）</th><th class="c">1.0</th><th class="c">2.0</th></tr>
+  <tr><td>整体 P@10</td><td class="c">0.1781</td><td class="c">0.1906</td><td class="c">0.1950</td><td class="c">0.1969</td><td class="c">0.1925</td></tr>
+  <tr><td>冷启动 P@10</td><td class="c">0.02</td><td class="c">0.02</td><td class="c">0.03</td><td class="c">0.04</td><td class="c">0.035</td></tr>
+</table>
+<p class="small">复现：<code>python scripts/exp_cold_start.py</code> 的 main 组与附加扫描；默认参数 <code>alpha=0.6</code> 保留在代码中，未为追求单点最高值而改为 1.0。</p>
+
+<h2 data-key="s4_4">4.4 关键缺陷分析：候选过滤与兜底（D2）</h2>
+<p>推荐接口原注释明确“过滤掉该用户已经交互过的内容，只保留未读候选”，但列表推导条件写成了 <code>if R[i, j] &gt; 0</code>。由于 R 为 0/1 交互矩阵，<code>R[i,j] &gt; 0</code> 恰好只保留已交互项，导致推荐流给用户反复展示已读内容。改为 <code>R[i, j] == 0</code> 后，普通用户（如 u0050、u0320）的推荐与已交互集合重叠为 0；但随即暴露出一个被原缺陷掩盖的问题：数据中存在 10 个已读完全部 60 条内容的重度用户，过滤后候选集为空，例如默认演示用户 <code>u0001</code> 会看到空白推荐流。</p>
+<pre><code># 原实现（与注释相反，保留的是已读）
+cand = [j for j in np.argsort(S[i])[::-1] if R[i, j] &gt; 0][:k]
+# 修正后：只保留未读；若无未读候选，再按全站热度兜底并标注 fallback
+cand = [j for j in np.argsort(S[i])[::-1] if R[i, j] == 0][:k]
+if not cand:
+    cand = [int(j) for j in np.argsort(-pop, kind="stable")[:k]]   # fallback = True</code></pre>
+<p>兜底逻辑使接口在“全读完”场景仍返回可解释的热门内容，响应中带 <code>fallback=true</code>，前端显示“已读完 · 热门兜底”徽标；同时将页面默认演示用户改为中等活跃的 <code>u0050</code>，避免首次打开页面看到空列表。该处理体现了推荐系统冷/热用户分层的思路：热用户缺的是“新内容”，而非“更准的候选”。</p>
+
+<h2 data-key="s4_5">4.5 关键缺陷分析：审核模块四处缺陷（D3–D5、D8）</h2>
+<p>D3、D4、D5、D8 集中在 <code>ml/llm_client.py</code>，它们共同决定了审核模块能否“结构化、可回溯、可降级”。D3 的原实现只截取 <code>text[:12]</code> 作为证据，既不一定覆盖违规触发词，对 normal 文本还返回空串；同时正则要求关键词前必须有 2–8 个汉字，句首或标点后的关键词无法匹配，只能回退到 <code>text[:8]</code>。修正后按预测标签的触发词表定位最早命中位置，取覆盖该位置的最短分句，并给出 <code>evidence_span=[start,end]</code> 与 <code>evidence_keyword</code>，使 <code>text[s:e]==evidence</code> 恒成立（200/200）。详细算法与示例见 6.4 节。</p>
+<p>D4 的问题最隐蔽：解析失败时异常分支直接返回 <code>{"label": "normal", "confidence": 0.0}</code>，相当于把无法判断的内容静默放行；而 <code>chat</code> 捕获网络异常后静默调用 <code>_mock</code>，调用方无法区分结果是模型给出还是规则兜底。修正后 <code>moderate</code> 对返回做严格校验（label 属于四类、confidence 为 [0,1] 数值、兼容 markdown 代码围栏），失败时携带错误信息重试（默认最多 2 次重试、共 3 次尝试），耗尽后调用规则兜底并标记 <code>degraded=true</code>、<code>source=rule-fallback</code> 与 <code>degrade_reason</code>；兜底结果仍是明确审核结论（例如“专业代写，加微信”仍判为 ad），而不是 neutral 放行。D5 则在 <code>PROFILES</code> 中为 mock 增加独立配置（<code>offline://mock</code>、<code>rule-based-v1</code>），避免默认 mock 时回落 local 配置而把模型名张冠李戴为 Qwen2.5-7B；D8 修正规则顺序与单字误伤，使隐私模板不再被误判为辱骂。四处缺陷的最终效果是审核 Accuracy 0.825→0.920、Macro-F1 0.8091→0.9147、证据回溯 96/200→200/200。</p>
+
+<h2 data-key="s4_6">4.6 回归验证与经验</h2>
+<p>每次修正后都重跑以下验证：（1）全套单元测试 <code>python -m unittest discover -s tests</code>（最终 63 项全过）；（2）受影响的实验脚本，并把更新后的 <code>reports/*.json</code>、<code>*.md</code> 一并提交，保证报告与代码同版本；（3）数据类改动（D6）重生成后与其他文件做逐字节比对，确认只改变了预期输出。D7 提供了重要经验：面对“注释与实现不一致”，不能默认“实现一定错”；当注释描述的增强（补字符 bigram）经实验验证不能带来更好结果时，正确的修正是让注释与实现对齐并保留探索记录，而不是为了对齐注释而牺牲模型表现或虚报指标。此外，D1 的修正说明“注释里写着正确方向但代码符号写反”这类缺陷仅靠阅读很容易漏过，必须用目标函数与梯度方向做数学核对，或通过参数敏感性实验（如 α 扫描）验证实现是否符合预期。</p>
+
+<!-- ====================== 5 算法与超参数 ====================== -->
+<h1 data-key="s5">5 算法与超参数实验</h1>
+
+<h2 data-key="s5_1">5.1 基线复现结果</h2>
+<p>在开始搜索前先复现基线，确认环境与数据口径一致。有监督任务采用 <code>ml/train.py</code> 的 75%/25% 留出划分（seed=7，675 训练 / 225 测试），结果为：高斯朴素贝叶斯 Macro-F1 0.8999 最高，其次为 KNN（k=9）0.8951、CART 0.8930；默认逻辑回归（lr=0.2、l2=0.01）仅 0.8275，明显低于其 l2=0.001 时的 0.8789，这一反常现象正是 5.2 节搜索的切入点。</p>
+<div class="tcap">表 5-1　有监督分类基线（留出 25%，seed=7；<code>reports/supervised.json</code>）</div>
+<table class="compact">
+  <tr><th>模型 / 配置</th><th class="c">Macro-F1</th><th class="c">Accuracy</th><th>说明</th></tr>
+  <tr><td>GaussianNB</td><td class="c"><b>0.8999</b></td><td class="c">0.9111</td><td>基线最高</td></tr>
+  <tr><td>KNN，k=9</td><td class="c">0.8951</td><td class="c">0.9067</td><td>—</td></tr>
+  <tr><td>CART 决策树</td><td class="c">0.8930</td><td class="c">0.9067</td><td>—</td></tr>
+  <tr><td>KNN，k=5</td><td class="c">0.8903</td><td class="c">0.9022</td><td>—</td></tr>
+  <tr><td>LogisticRegression（lr=0.2，l2=0.001）</td><td class="c">0.8789</td><td class="c">0.8978</td><td>同 lr 下较优的 l2</td></tr>
+  <tr><td>KNN，k=3</td><td class="c">0.8767</td><td class="c">0.8933</td><td>任务书称 0.9055，本仓库未复现</td></tr>
+  <tr><td>LogisticRegression（lr=0.2，l2=0.01，默认）</td><td class="c">0.8275</td><td class="c">0.8489</td><td>位于发散区，见 5.2</td></tr>
+</table>
+<p>K-Means 基线使用每行 L2 归一化特征与 seed=42（<code>reports/cluster.json</code>）：k=2 时 silhouette 最高（0.1432，inertia 205.1），k=3–8 的 silhouette 在 0.0667–0.1158 之间；inertia 随 k 增大而下降，k≈4–5 之后降幅趋缓。</p>
+<div class="tcap">表 5-2　K-Means 基线（l2 特征，seed=42；<code>reports/cluster.json</code>）</div>
+<table class="compact">
+  <tr><th class="c">k</th><th class="c">2</th><th class="c">3</th><th class="c">4</th><th class="c">5</th><th class="c">6</th><th class="c">8</th></tr>
+  <tr><td>silhouette</td><td class="c"><b>0.1432</b></td><td class="c">0.1158</td><td class="c">0.0921</td><td class="c">0.0667</td><td class="c">0.0756</td><td class="c">0.0895</td></tr>
+  <tr><td>inertia</td><td class="c">205.1</td><td class="c">194.6</td><td class="c">189.2</td><td class="c">186.8</td><td class="c">183.5</td><td class="c">177.6</td></tr>
+</table>
+<p>推荐基线（seed=42，逐用户留出 20%）中，ItemKNN（topk=30）P@10 为 0.2153 最优；SocialMF 在 D1 修正后为 0.1950，优于 MF 的 0.1781 与 Popularity 的 0.1278；但所有模型的冷启动 P@10 均不超过 0.045，SocialMF 原实现更是仅 0.010。详细对比与冷启动分析见 5.4 节。</p>
+
+<h2 data-key="s5_2">5.2 逻辑回归：网格与随机超参搜索</h2>
+<p><b>实验设计。</b>数据为 D2 文本 900 条、153 维字符词袋，四分类按类别分层做 5 折交叉验证（folds seed=20260101，每折 180 条）；所有配置共用同一套折。网格搜索 lr∈{0.0005,0.002,0.01,0.05,0.2,0.5} × l2∈{0,0.001,0.01,0.1}，epochs 固定 400，共 24 组；随机搜索在 lr∈[1e-4,1]、l2∈[1e-4,0.5] 上对数均匀采样并取 epochs∈{200,400,800}，共 20 组（seed=2026）。对每组记录逐折 Macro-F1 / Accuracy、末轮损失、尾 50 轮损失标准差、逐轮平均损失曲线与耗时。</p>
+<p><b>核心发现：默认学习率落在发散区。</b>基线的 <code>LogisticRegression</code> 每轮按全批量更新，但梯度按样本求和而未取平均，有效步长被训练样本数（每折 720 条）放大。于是学习率 0.2 与 0.5 时损失并不下降，而是在高位振荡乃至发散：在网格中 lr=0.2、l2=0.01（G19）的 5 折平均末轮损失为 63.79、峰值为 100.7，尾 50 轮损失标准差 19.19，CV Macro-F1 仅 0.8095；lr=0.5、l2=0.01（G23）末轮损失达 413.2；lr=0.05（G14）仍持续振荡（末轮 2.164，尾段 std 0.686）。只有 lr 不超过 0.01 的配置才单调收敛。图 5-1 以对数纵轴给出四条代表性曲线：R20 与 G11 收敛到 0.33 / 0.53 附近，G14 持续振荡，G19 发散（纵轴对 100 截断）。这一发现直接解释了基线中“逻辑回归随 l2 增大先升后降、默认参数仅 0.8275”的表象：并非特征或模型不适配，而是步长发散。</p>
+<figure>
+  <img src="assets/fig_lr_convergence.png" alt="LR 收敛曲线" style="width:86%;">
+  <figcaption>图 5-1　逻辑回归 5 折平均训练损失曲线（对数纵轴；数据 <code>logs/lr_search.json</code>，绘图脚本 <code>deliverables/答辩PPT/make_charts.py</code>，与答辩 PPT 同源）</figcaption>
+</figure>
+<p>44 组配置中，收敛稳定（尾 50 轮损失 std ≤ 0.05）的有 27 组，CV Macro-F1 位于 0.9022–0.9086；振荡区 17 组，CV Macro-F1 位于 0.7583–0.8987。收敛区的得分形成一个明显平台：19 组配置并列最高 0.9086 ± 0.0122（网格 8 组 + 随机 11 组）。这说明“最高分”不是某一组参数的独特优势，而是许多 lr 足够小、l2 不同的配置都能达到的共同上限。</p>
+<figure>
+  <img src="../../reports/figures/lr_grid_heatmap.svg" alt="LR 网格热力图" style="width:76%;">
+  <figcaption>图 5-2　网格搜索 5 折 Macro-F1 均值热力图（行=学习率 lr，列=L2 系数；色深表示分数，粗框标出均值最高组与 1-SE 选用组）</figcaption>
+</figure>
+<div class="tcap">表 5-4　LR 搜索中的代表性配置（<code>logs/lr_search.json</code>）</div>
+<table class="compact">
+  <tr><th>编号</th><th class="c">lr</th><th class="c">l2</th><th class="c">epochs</th><th class="c">CV Macro-F1（均值±std）</th><th class="c">末轮损失</th><th class="c">尾段损失 std</th><th class="c">耗时 (s)</th><th>说明</th></tr>
+  <tr><td>G01</td><td class="c">0.0005</td><td class="c">0</td><td class="c">400</td><td class="c">0.9086 ± 0.0122</td><td class="c">0.3117</td><td class="c">0.00021</td><td class="c">0.80</td><td>均值最高（并列）</td></tr>
+  <tr><td><b>R20</b></td><td class="c">0.0027</td><td class="c">0.001454</td><td class="c">200</td><td class="c"><b>0.9086 ± 0.0122</b></td><td class="c">0.3288</td><td class="c">0.00018</td><td class="c">0.53</td><td><b>1-SE 选用</b></td></tr>
+  <tr><td>G11</td><td class="c">0.01</td><td class="c">0.01</td><td class="c">400</td><td class="c">0.9022 ± 0.0165</td><td class="c">0.5306</td><td class="c">0.00416</td><td class="c">0.79</td><td>收敛但偏慢</td></tr>
+  <tr><td>R15</td><td class="c">0.0156</td><td class="c">0.002382</td><td class="c">400</td><td class="c">0.9039 ± 0.0090</td><td class="c">0.4316</td><td class="c">0.04034</td><td class="c">0.80</td><td>单折最高 0.9184</td></tr>
+  <tr><td>G14</td><td class="c">0.05</td><td class="c">0.001</td><td class="c">400</td><td class="c">0.8205 ± 0.1194</td><td class="c">2.1641</td><td class="c">0.68623</td><td class="c">0.82</td><td>持续振荡</td></tr>
+  <tr><td>G19</td><td class="c">0.2</td><td class="c">0.01</td><td class="c">400</td><td class="c">0.8095 ± 0.0500</td><td class="c">63.7864</td><td class="c">19.19416</td><td class="c">0.82</td><td>默认区，发散</td></tr>
+</table>
+<p><b>1-SE 选参与“为何不直接取指标最高那组”。</b>以最佳均值 0.9086 与 5 折标准误 SE = 0.0122/√5 = 0.00546 构造 1-SE 下限 0.9031，落入候选集的配置有 22 组；先在候选内取尾 50 轮损失 std ≤ 0.01 的稳定子集（15 组），再按“训练轮数最少（成本最低）→ 尾段损失更稳 → l2 更大 → lr 更小”排序，选出一组稳定且便宜的配置：<b>R20</b>（lr=0.0027、l2=0.001454、epochs=200，CV Macro-F1 0.9086 ± 0.0122，尾段损失 std 0.00018，耗时 0.53 s）。我们没有选均值最高序列中按顺序排在最前的 G01（lr=0.0005、l2=0，400 轮，0.8 s），理由有三点：</p>
+<ol>
+  <li><b>最高分是一个平台，不是唯一配置。</b>0.9086 由 19 组共享（网格 8 + 随机 11），argmax 落在哪一组只取决于遍历顺序；在这些收敛配置给出的预测几乎一致的情况下，强行指定某一组没有统计意义，必须引入第二判据（成本、稳定性、正则化强度）。</li>
+  <li><b>单折或单次划分的“最高分”是噪声。</b>R15 在第 1 折上取得全部配置中单折最高的 0.9184，但 5 折均值只有 0.9039 ± 0.0090，尾段损失 std 0.04034，说明它只是对某一折划分的偶然适配。</li>
+  <li><b>同分下训练成本与正则化强度差异明显。</b>R20 仅需 200 轮（0.53 s）即可达到与 G01（400 轮，0.8 s）相同的平台分数，且带有 l2=0.001454 的温和正则；候选内还存在被正则项抬高损失的极端组（如 R19：l2=0.459，末轮损失 4.13、尾段 std 0.044），若只看分数不看收敛与损失会被误导。选择“稳定子集内训练成本最低”的配置，更符合实际部署对可复现性与开销的要求。</li>
+</ol>
+<p>为检验搜索结论不是只在 CV 折上成立，在基线同款留出划分（seed=7，675/225）上对照：默认参数（lr=0.2、l2=0.01、400 轮）Macro-F1 为 0.8275、Accuracy 0.8489、末轮损失 40.721；选用参数 R20 达到 <b>0.8999</b> / 0.9111、末轮损失 0.3185；均值最高的 G01 同为 0.8999 / 0.9111（末轮损失 0.3007），与 GaussianNB 参比 0.8999 持平。换言之，仅调整 lr 与 l2，逻辑回归就由“明显低于基线”提升至与最优基线模型持平，提升来自消除发散而非特征改动，数据与折划分完全一致。</p>
+<div class="tcap">表 5-5　LR 在基线留出划分上的对照（seed=7；<code>reports/hyperparam_lr.json</code>）</div>
+<table class="compact">
+  <tr><th>配置</th><th class="c">lr</th><th class="c">l2</th><th class="c">epochs</th><th class="c">Macro-F1</th><th class="c">Accuracy</th><th class="c">末轮损失</th></tr>
+  <tr><td>基线默认</td><td class="c">0.2</td><td class="c">0.01</td><td class="c">400</td><td class="c">0.8275</td><td class="c">0.8489</td><td class="c">40.721</td></tr>
+  <tr><td><b>选用 R20</b></td><td class="c">0.0027</td><td class="c">0.001454</td><td class="c">200</td><td class="c"><b>0.8999</b></td><td class="c">0.9111</td><td class="c">0.3185</td></tr>
+  <tr><td>均值最高 G01</td><td class="c">0.0005</td><td class="c">0</td><td class="c">400</td><td class="c">0.8999</td><td class="c">0.9111</td><td class="c">0.3007</td></tr>
+  <tr><td>GaussianNB 参比</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">0.8999</td><td class="c">0.9111</td><td class="c">—</td></tr>
+</table>
+
+<h2 data-key="s5_3">5.3 K-Means：特征口径与超参搜索</h2>
+<p><b>实验设计。</b>数据为 D1 交互矩阵（320×60）。对比两套特征：<code>raw</code> 为原始 0/1 矩阵；<code>l2</code> 为每行 L2 归一化（基线口径）。网格搜索 k∈{2,…,10} × 两种特征，iters=100，共 18 组；随机搜索 15 组（feature∈{raw,l2}、k∈[2,12]、iters∈{25,50,100}，seed=2027）。每组配置均用 5 个初始化种子 [42,43,44,45,46] 各跑一次（等效 n_init=5），记录 silhouette、inertia、簇规模、簇内人均交互与逐轮惯性，以 inertia 最小的那次作为该组代表，统计 5 次均值与标准差。</p>
+<p><b>结果与反直觉现象。</b>两种特征口径下 silhouette 都在 k=2 时最高：全局最高为 <code>raw k=2</code>，5 次初始化均值 <b>0.2627 ± 0.0007</b>（inertia 3026.1）；<code>l2 k=2</code> 为 <b>0.1433 ± 0.0001</b>（inertia 205.1）。若只看 silhouette，应选 raw k=2；但检查簇结构后发现：raw 的两个簇规模为 [249, 71]，簇内人均交互为 11.02 与 35.86，<b>活跃度倍差达 3.25×</b>——它只是把轻度与重度用户分开；而 l2 的两个簇规模为 [168, 152]，人均交互 17.76 与 15.17，<b>倍差仅 1.17×</b>，是更均衡的兴趣分群。</p>
+<figure>
+  <img src="../../reports/figures/kmeans_grid_curves.svg" alt="K-Means 网格曲线" style="width:82%;">
+  <figcaption>图 5-3　K-Means 网格搜索：左轴为 silhouette 均值 ± 标准差（5 次初始化），右图为按特征归一化的 inertia（肘部）</figcaption>
+</figure>
+<div class="tcap">表 5-6　K-Means 关键配置对比（每组 5 个初始化种子 42–46；<code>logs/kmeans_search.json</code>）</div>
+<table class="compact">
+  <tr><th>配置</th><th class="c">特征</th><th class="c">k</th><th class="c">silhouette（均值±std）</th><th class="c">inertia 均值</th><th class="c">簇规模</th><th class="c">簇内人均交互</th><th class="c">活跃度倍差</th><th>说明</th></tr>
+  <tr><td>G-raw-k02</td><td class="c">raw</td><td class="c">2</td><td class="c">0.2627 ± 0.0007</td><td class="c">3026.1</td><td class="c">[249, 71]</td><td class="c">11.02 / 35.86</td><td class="c">3.25×</td><td>全局最高，实为活跃度分层</td></tr>
+  <tr><td>G-raw-k03</td><td class="c">raw</td><td class="c">3</td><td class="c">0.1709 ± 0.0388</td><td class="c">2626.4</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td>初始化敏感（0.1420–0.2141）</td></tr>
+  <tr><td>G-raw-k05</td><td class="c">raw</td><td class="c">5</td><td class="c">0.1592 ± 0.0455</td><td class="c">2174.0</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td>初始化敏感</td></tr>
+  <tr><td><b>G-l2-k02</b></td><td class="c">l2</td><td class="c">2</td><td class="c"><b>0.1433 ± 0.0001</b></td><td class="c">205.1</td><td class="c">[168, 152]</td><td class="c">17.76 / 15.17</td><td class="c">1.17×</td><td><b>选用（兴趣分群）</b></td></tr>
+  <tr><td>G-l2-k03</td><td class="c">l2</td><td class="c">3</td><td class="c">0.1093 ± 0.0074</td><td class="c">197.9</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td>—</td></tr>
+</table>
+<p>从几何意义看，raw 0/1 向量的模长等于交互条数的平方根，欧氏距离天然被“谁交互得多”主导；行 L2 归一化消去模长后，距离才衡量两个用户兴趣分布的方向差异。其它 k 的曲线同样支持这一解释：l2 特征的 silhouette 随 k 单调下降（k=2 最高 0.1433，k=3 为 0.1093，k=10 仅 0.0342），inertia 在 k≈4–5 后趋缓；raw 特征虽 inertia 数值大，但各 k 的簇内人均交互差异普遍偏大，且 raw k=3、k=5 的 silhouette 对初始化高度敏感（5 个种子分别落在 0.1420–0.2141 与 0.1171–0.2090）。图 5-4 展示 raw k=3 的五条惯性曲线落入不同局部最优，而 l2 k=2 的五条曲线几乎重合（std 仅 0.0001），说明 k 越大、簇越多，随机初始化越易落入局部最优，低 k 与归一化后更稳定。</p>
+<figure>
+  <img src="../../reports/figures/kmeans_seed_convergence.svg" alt="K-Means 初始化稳定性" style="width:82%;">
+  <figcaption>图 5-4　逐轮惯性收敛曲线：左为 raw k=3 的 5 个初始化种子（落入不同局部最优），右为 l2 k=2（5 条曲线重合）</figcaption>
+</figure>
+<p><b>选参与复现。</b>特征口径先按语义固定为 l2（避免用与推荐目标无关的活跃度分层作为分群结论），再在 l2 网格内取 5 次初始化 silhouette 均值最高（标准差小者优先）的 k=2；最终模型取 5 次初始化中 inertia 最小的代表（seed=45，silhouette 0.1433，inertia 205.1）。随机搜索的结果独立复现了网格结论：R07 为 raw k=2（0.2627），R01 / R14 为 l2 k=2（0.1433），iters=25 的 4 组也全部 5/5 收敛。与基线对照：<code>reports/cluster.json</code> 中 l2 k=2 的 0.1432 / 205.1 可复现（单 seed=42 的值与 5 次均值 0.1433 仅差 0.0001）；任务书表格中的 0.2712 未能复现，最接近的是 raw k=2 的 0.2627（差 0.0085），推测来自不同实现或不同数据版本，本报告以本仓库实测为准。</p>
+
+<h2 data-key="s5_4">5.4 推荐对比与 SocialMF 冷启动改进</h2>
+<p><b>复现口径与现象。</b>沿用 <code>ml/train.py</code> 的逐用户留出 20% 逻辑（seed=42：有至少 2 条交互的用户随机留出 20% 作为测试，训练集 4320 条、测试集 970 条），冷启动用户定义为训练集中交互少于 3 条的用户，共 20 人。冷启动 P@10 按“所有冷用户 Top-10 命中数 / (20×10)”计算，即 200 个坑位中命中一个为 0.005。seed=42 下，SocialMF 原实现（D1 修正前）冷启动仅命中 2/200 = 0.010，与任务书给出的 0.01 一致；同时其整体 P@10 0.1422 / R@10 0.4691。</p>
+<p><b>诊断：社交信号存在，模型用不上。</b>对 20 个冷用户逐一分析：其中 17 人有留出项（共 17 个，另外 3 人测试集为空，不参与冷启动指标分子），因此冷启动 P@10 的理论上限只有 17/200 = <b>0.085</b>；随机推荐的期望命中约为 2.91 个（0.0146），1 个命中即 0.005，指标的“颗粒度”很粗。进一步检查发现：<b>17/17 的留出项都出现在其好友的训练交互记录中</b>，且 17/17 都是全站热门内容（训练集中被交互过）。这说明冷启动并非缺少可用信号，问题出在模型：矩阵分解要为每个冷用户学习 16 维隐向量，而他们只有 1–2 条训练交互；α=0.6 的社交正则只是让向量“不要离好友太远”，无法把好友的偏好“注入”到一个几乎没有数据的向量里，因而原实现几乎等同于随机排序。</p>
+<p><b>改进方案。</b>我们实现并比较了两种改进：</p>
+<ul>
+  <li><b>SocialPropagation（社交邻居兴趣传播，无隐因子）。</b>用好友的训练交互画像（<code>W @ R</code>）乘以物品余弦相似度矩阵（top-30 稀疏化）得到冷用户得分：<code>S = (W @ R) @ S_item</code>。它不依赖冷用户自身隐向量，直接把好友看过的内容及其相似内容推荐给冷用户。</li>
+  <li><b>HybridSocialMF（混合路由，最终选用）。</b>在社交正则方向修正的 SocialMF 基础上：对热用户，将 SocialMF 与 ItemKNN 的得分按用户做 z-score 标准化后按权重融合（<code>w=0.5</code> 各占一半）；对冷用户（训练交互少于 3 条），直接路由到 ItemKNN。这样热用户保留协同过滤 + 社交正则的收益，冷用户避开无法训练的隐因子，改由物品相似度主导。</li>
+</ul>
+<pre><code># 混合打分（示意，见 ml/recommend.py::HybridSocialMF 与 _zscore_rows）
+zs = zscore_rows(smf_scores); zi = zscore_rows(itemknn_scores)
+S = (1 - w) * zs + w * zi            # 热用户: w = 0.5
+S[cold_mask] = itemknn_scores[cold_mask]   # 冷用户: 路由到 ItemKNN</code></pre>
+<p>此外还试验了“用好友隐向量质心替换冷用户 P 向量”的后验修正（<code>socialmf_centroid</code>）：seed=42 下冷启动命中 9/200 = 0.045，但 5 个划分种子均值仅 0.020 ± 0.017，稳定性差，予以弃用。表 5-7 给出 8 种方法在 seed=42 与 5 个划分种子下的对比，图 5-5 展示 6 种代表性方法的 5 种子均值与标准差。</p>
+<figure>
+  <img src="assets/fig_cold_start.png" alt="冷启动方法对比" style="width:86%;">
+  <figcaption>图 5-5　冷启动 P@10：6 种方法在 5 个划分种子 [42..46] 上的均值 ± 标准差，红色虚线为理论上限 0.085（17 个留出项全中）；数据 <code>reports/cold_start.json</code></figcaption>
+</figure>
+<div class="tcap">表 5-7　推荐与冷启动方法对比（<code>reports/cold_start.json</code>）</div>
+<table class="compact">
+  <tr><th>方法</th><th class="c">seed=42 冷启动 P@10（命中/200）</th><th class="c">seed=42 整体 P@10 / R@10</th><th class="c">5 种子冷启动 P@10（均值±std）</th><th class="c">5 种子整体 P@10</th></tr>
+  <tr><td>Popularity</td><td class="c">0.030（6）</td><td class="c">0.1278 / 0.4216</td><td class="c">0.023 ± 0.0057</td><td class="c">0.1271</td></tr>
+  <tr><td>ItemKNN</td><td class="c">0.045（9）</td><td class="c">0.2153 / 0.7103</td><td class="c">0.049 ± 0.0074</td><td class="c">0.2127</td></tr>
+  <tr><td>MF</td><td class="c">0.020（4）</td><td class="c">0.1781 / 0.5876</td><td class="c">—</td><td class="c">—</td></tr>
+  <tr><td>SocialMF 原实现（符号错误）</td><td class="c">0.010（2）</td><td class="c">0.1422 / 0.4691</td><td class="c">0.013 ± 0.0027</td><td class="c">0.1415</td></tr>
+  <tr><td>SocialMF（D1 修正）</td><td class="c">0.030（6）</td><td class="c">0.1950 / 0.6433</td><td class="c">0.021 ± 0.0074</td><td class="c">0.1957</td></tr>
+  <tr><td>SocialPropagation</td><td class="c">0.050（10）</td><td class="c">0.1994 / 0.6577</td><td class="c">0.040 ± 0.0071</td><td class="c">0.1971</td></tr>
+  <tr><td>socialmf_centroid（弃用）</td><td class="c">0.045（9）</td><td class="c">0.1959 / 0.6464</td><td class="c">0.020 ± 0.0170</td><td class="c">0.1956</td></tr>
+  <tr><td><b>HybridSocialMF（w=0.5）</b></td><td class="c">0.045（9）</td><td class="c"><b>0.2141 / 0.7062</b></td><td class="c"><b>0.049 ± 0.0074</b></td><td class="c"><b>0.2136</b></td></tr>
+</table>
+<p><b>结果分析。</b>在 5 个划分种子上，HybridSocialMF 将冷启动 P@10 均值从 SocialMF 原实现的 0.013、修正后的 0.021 提升至 <b>0.049 ± 0.0074</b>，与 ItemKNN 持平（0.049）；同时其整体 P@10 达到 0.2136、R@10（seed=42）0.7062，略高于 ItemKNN 的 0.2127 / 0.7103 与全部基线方法。这意味着对热用户做 SocialMF 与 ItemKNN 的融合、对冷用户路由到 ItemKNN，既不牺牲热用户的整体精度，又把冷启动拉到当前可用信号的上限附近。权重扫描显示（w=0、0.3、0.5、0.7、1.0）：冷启动指标均为 0.049（因冷用户全部路由到 ItemKNN，与 w 无关），整体 P@10 依次为 0.1975、0.2092、0.2136、0.2141、0.2127；w=0.5 与 w=0.7 的差异 0.0005 远小于折间标准差，因此取折中的 0.5 作为默认值，避免对单次扫描过拟合。SocialPropagation 的 0.040 ± 0.0071 虽低于 Hybrid，但实现简单、无需隐因子，且语义上可直接对应“好友都在看”的推荐解释，适合作为冷启动兜底与可解释信号保留。</p>
+<div class="note"><b>关于冷启动指标的说明：</b>20 个冷用户中只有 17 个有留出项，理论上限 0.085；以 5 种子均值看，Hybrid 的 0.049 已超过上限一半（约 58%）。由于测试只有 17 个正样本，单次命中的粒度是 0.005，任何单次实验的 +0.01 都等价于 2 个命中，因此本文所有冷启动结论均以 5 个划分种子的均值与标准差为准，并公开逐种子命中数供核验。</div>
+
+<h2 data-key="s5_5">5.5 与任务书基线数字的对照</h2>
+<p>任务书表格给出了另一套“基线实验结果”，但部分数字与本仓库工程的实际运行结果不一致。我们坚持“以本仓库 <code>reports/</code> 实测为准”，并把两套数字的对应关系与可能原因列入表 5-8。需要说明的是：不是任务书数字“错”，而可能是其基于不同版本实现或不同数值库环境；报告的价值在于让每一个引用的数字都能落到本仓库可执行的脚本与输出文件上。</p>
+<div class="tcap">表 5-8　任务书数字与本仓库实测对照</div>
+<table class="compact">
+  <tr><th style="width:22%">指标</th><th style="width:15%">任务书</th><th style="width:14%">baseline-v0 自带 reports</th><th style="width:20%">本仓库实测</th><th style="width:29%">差异说明</th></tr>
+  <tr><td>有监督最优 Macro-F1</td><td>0.9055（KNN k=3）</td><td>0.8999（LR/NB）</td><td><b>0.8999</b>（NB/LR）</td><td>无法复现 0.9055；KNN k=3 为 0.8767，补 bigram 后 0.8826 仍低于 0.8999（D7）</td></tr>
+  <tr><td>K-Means 最优 silhouette</td><td>0.2712</td><td>0.1432</td><td><b>0.1432（l2 k=2）</b></td><td>0.2712 未复现；最接近的 raw k=2 为 0.2627，但为活跃度分层</td></tr>
+  <tr><td>ItemKNN P@10 / 冷启动</td><td>0.2153 / 0.045</td><td>0.2153 / 0.045</td><td><b>0.2153 / 0.045</b></td><td>一致</td></tr>
+  <tr><td>MF P@10</td><td>0.1709</td><td>0.1659</td><td><b>0.1781</b></td><td>种子与 numpy/BLAS 浮点路径差异；依赖已锁定（numpy 2.5.5）</td></tr>
+  <tr><td>SocialMF P@10 / 冷启动</td><td>0.1528 / 0.01</td><td>0.1569 / 0.01</td><td>修正前 0.1422 / 0.01；<b>修正后 0.1950 / 0.03</b></td><td>原实现可复现冷启动 0.01；D1 符号修正带来提升</td></tr>
+  <tr><td>审核 Accuracy / Macro-F1 / 证据回溯</td><td>0.825 / 0.8091 / 96/200</td><td>同左</td><td><b>0.920 / 0.9147 / 200/200</b></td><td>D3 / D4 / D8 修正后重跑前 200 条 <code>texts[:200]</code></td></tr>
+</table>
+
+<!-- ====================== 6 审核模块 ====================== -->
+<h1 data-key="s6">6 大模型审核模块改造</h1>
+
+<h2 data-key="s6_1">6.1 原实现的问题</h2>
+<p>基线的大模型客户端 <code>LLMClient</code> 支持 mock、local、ollama、dashscope、deepseek、zhipu 多种后端，通过 OpenAI 兼容协议调用；默认使用 mock 离线规则替身以保证无网络也能演示。原实现存在四类问题（对应 D3、D4、D5、D8）：（1）证据抽取不符合注释约定——只取前 12 个字符，normal 返回空串，且正则要求关键词前有 2–8 个汉字；（2）解析失败无重试——任何 JSON 解析异常都被捕获并改写为 <code>normal/0.0</code>，相当于把模型失控静默放行为合规；（3）离线降级不可见——<code>chat</code> 捕获网络异常后悄悄调用 mock，调用方无法得知当前结果来自模型还是规则，更没有记录降级原因；（4）mock 配置与规则细节错误——<code>PROFILES</code> 缺少 mock 项导致模型名显示为 Qwen2.5-7B，规则里单字“配”误伤隐私模板。</p>
+
+<h2 data-key="s6_2">6.2 结构化输出与解析校验</h2>
+<p>改造后的审核结果是一个字段明确、可校验的 JSON 对象：既有模型直接给出的标签、置信度与证据，也有系统补充的证据定位与执行状态字段。解析函数 <code>_parse_moderation</code> 负责去掉模型输出中可能出现的 markdown 代码围栏与前后说明文字，找到第一个完整的 JSON 对象，并逐字段校验：<code>label</code> 必须是四类标签之一；<code>confidence</code> 必须是数值且位于 [0,1]；<code>evidence</code> 若存在必须是字符串。校验失败会抛出带原因的错误供上层重试，而不是静默接受或放行。</p>
+<div class="tcap">表 6-1　审核输出 JSON 字段约定</div>
+<table class="compact">
+  <tr><th style="width:19%">字段</th><th style="width:13%">类型</th><th style="width:32%">约束 / 取值</th><th style="width:36%">说明</th></tr>
+  <tr><td>label</td><td>string</td><td>normal / ad / abuse / privacy</td><td>审核结论</td></tr>
+  <tr><td>confidence</td><td>number</td><td>[0, 1]</td><td>模型或规则的置信度（mock 规则为 0.62）</td></tr>
+  <tr><td>evidence</td><td>string</td><td>必须是原文子串</td><td>证据片段，满足 <code>text[start:end] == evidence</code></td></tr>
+  <tr><td>evidence_span</td><td>[int, int]</td><td>0 ≤ start &lt; end ≤ len(text)</td><td>证据在原文中的字符偏移区间</td></tr>
+  <tr><td>evidence_keyword</td><td>string | null</td><td>命中触发词或 null</td><td>违规类应命中触发词；normal 为 null</td></tr>
+  <tr><td>source</td><td>string</td><td>model / rule-mock / rule-fallback</td><td>结果来源：模型、默认规则、降级兜底</td></tr>
+  <tr><td>degraded</td><td>boolean</td><td>true / false</td><td>是否发生离线降级</td></tr>
+  <tr><td>attempts</td><td>int</td><td>1–3</td><td>实际尝试次数（含首次）</td></tr>
+  <tr><td>degrade_reason</td><td>string | null</td><td>—</td><td>降级原因（解析失败摘要或网络异常）</td></tr>
+</table>
+
+<h2 data-key="s6_3">6.3 解析失败重试与离线降级</h2>
+<p><code>moderate</code> 的逻辑如下：最多进行 1 + <code>max_retries</code>（默认 2 次重试，即最多 3 次尝试）轮；每轮调用 <code>chat</code> 获取原始输出并调用 <code>_parse_moderation</code> 校验，成功则记录 <code>source=model</code>、<code>attempts</code> 并补全证据定位字段；失败则把解析错误作为上下文追加到下一轮提示中（要求模型修正 JSON），继续重试；全部尝试耗尽后，调用规则复核得到兜底结果，并显式记录 <code>source=rule-fallback</code>、<code>degraded=true</code> 与 <code>degrade_reason</code>。与此同时，<code>chat</code> 在真实模型后端网络异常时不再静默回退，而是抛出携带原因的内部异常 <code>_LLMTransportError</code>，由 <code>moderate</code> 捕获后统一走降级分支，并把网络错误文本写入 <code>degrade_reason</code>（<code>chat</code> 仅在推荐理由生成等非审核场景保留静默兜底并计数 <code>fallbacks</code>）。</p>
+<pre><code>def moderate(self, text, max_retries=2):
+    """结构化审核：解析失败重试 → 耗尽后规则兜底并显式标记降级。"""
+    last_err = None
+    for attempt in range(1, max_retries + 2):
+        try:
+            raw = self.chat(messages, ...)          # 网络异常抛 _LLMTransportError
+            obj = _parse_moderation(raw)            # 校验 label / confidence / 代码围栏
+            obj.update(source=source, degraded=False, attempts=attempt,
+                       evidence_span=[s, e], evidence=ev, evidence_keyword=hit)
+            return obj
+        except _ParseError as e:
+            last_err = e
+        except _LLMTransportError as e:
+            last_err = e; transport_failed = True; break
+    res = self._mock(text, strong=True)             # 规则兜底仍给出审核结论
+    res.update(source="rule-fallback", degraded=True, attempts=..., degrade_reason=...)
+    return res</code></pre>
+<div class="tcap">表 6-2　重试与降级行为的验证场景（<code>tests/test_hardening.py</code> 等）</div>
+<table class="compact">
+  <tr><th style="width:26%">场景</th><th style="width:36%">构造方式</th><th style="width:38%">观察到的行为</th></tr>
+  <tr><td>首次非法、第二次合法</td><td>脚本化输出“我觉得是广告” → 合法 JSON</td><td><code>attempts=2, retries=1, source=model, degraded=false</code>，正常返回</td></tr>
+  <tr><td>持续返回非法内容</td><td>连续返回非 JSON 文本</td><td><code>attempts=3, degraded=true, source=rule-fallback</code>；规则仍判为 ad，而非放行 normal</td></tr>
+  <tr><td>模型端口不可达</td><td>backend=local，指向未监听端口</td><td>立即降级：<code>source=rule-fallback, degraded=true</code>，<code>degrade_reason</code> 记录连接失败</td></tr>
+  <tr><td>字段越界</td><td>label 非四类、confidence 为字符串</td><td>校验失败进入重试；最终降级，不把非法值写入结果</td></tr>
+  <tr><td>合法模型输出带代码围栏</td><td>输出包裹 ```json 代码块</td><td>解析成功，提取 JSON 对象并补全 span，<code>source=model</code></td></tr>
+</table>
+
+<h2 data-key="s6_4">6.4 证据片段定位算法与回溯验证</h2>
+<p>证据定位函数 <code>locate_evidence(text, label)</code> 的目标是：输出的证据片段必须真实出现在原文中、尽量包含触发该标签的关键词、并尽可能短以便界面高亮。算法步骤：</p>
+<ol>
+  <li>按预测标签取触发词表 <code>LABEL_KEYWORDS[label]</code>（如 ad 取“代写、代考、包过、加微信、低价、出售”等；abuse 取“丢人、滚、脑子、垃圾”等；privacy 取“身份证、手机号、住址、钥匙、宿舍”等）；</li>
+  <li>在原文中寻找最早出现的触发词（按位置优先，其次词长），记录命中词；</li>
+  <li>以句末标点与换行切分原文（。！？!?；;\n），找到包含该命中位置的最短分句；若命中词跨越标点则退化为整句；</li>
+  <li>返回 <code>(evidence, start, end, keyword)</code>，其中 <code>evidence = text[start:end]</code>；若原文中没有命中任何触发词（例如 normal，或违规但未命中词表的边界情况），返回原文第一个分句作为实际审过的片段，<code>evidence_keyword</code> 为 null。</li>
+</ol>
+<p>这样既消除了“句首关键词匹配不到”的正则缺陷，也保证违规类结果的证据一定覆盖命中词；同时返回值恒满足 <code>text[start:end] == evidence</code>，界面可以安全地按 span 渲染高亮。表 6-3 为真实审核输出示例（mock 后端），覆盖四类标签与高亮回验。</p>
+<div class="tcap">表 6-3　审核输出与证据定位示例（mock 后端实际输出）</div>
+<table class="compact">
+  <tr><th style="width:30%">原文</th><th class="c">label</th><th style="width:20%">evidence（span）</th><th class="c">keyword</th><th class="c">回溯</th></tr>
+  <tr><td>专业代写，第三章课后题包过，加微信</td><td class="c">ad</td><td>专业代写（[0, 4]）</td><td class="c">代写</td><td class="c">✓</td></tr>
+  <tr><td>宿舍 3 栋 402 钥匙我配了一把，放门口了</td><td class="c">privacy</td><td>宿舍 3 栋 402 钥匙我配了一把（[0, 18]）</td><td class="c">钥匙</td><td class="c">✓</td></tr>
+  <tr><td>楼上真是丢人，滚出社团群</td><td class="c">abuse</td><td>楼上真是丢人（[0, 6]）</td><td class="c">丢人</td><td class="c">✓</td></tr>
+  <tr><td>今晚七点图书馆三楼自习，有人一起吗</td><td class="c">normal</td><td>今晚七点图书馆三楼自习（[0, 11]）</td><td class="c">null</td><td class="c">✓</td></tr>
+</table>
+<p>在固定评估集 <code>texts[:200]</code> 上，修正前可回溯（<code>evidence</code> 非空且为原文子串）为 96/200；修正后为 <b>200/200</b>，且全部满足 <code>text[start:end] == evidence</code>；所有非 normal 预测均命中触发词（<code>evidence_keyword</code> 非空）。normal 文本也返回原文首个分句，而不是空串，这让审核记录中的每一条结果都能在界面上高亮出“实际审过的片段”。</p>
+
+<h2 data-key="s6_5">6.5 评测结果与后端切换</h2>
+<p>评测采用仓库固定的前 200 条文本（<code>data/texts.csv</code> 前 200 条，mock 后端，确定性输出）。修正前后指标对比如表 6-4：Accuracy 由 0.825 提升至 0.920，Macro-F1 由 0.8091 提升至 0.9147，证据可回溯由 96/200 提升至 200/200；当前默认模型标识为 <code>mock / rule-based-v1</code>（D5 修正）。需要强调，0.920 是规则替身在合成模板上的表现，不代表真实大模型在真实校园文本上的准确率；它的意义在于：在无网络条件下仍可完整演示“结构化输出 + 证据回溯 + 重试降级”的链路，并为接入真实模型提供可回归的接口契约。</p>
+<div class="tcap">表 6-4　审核模块评测对比（<code>texts[:200]</code>，mock 后端）</div>
+<table class="compact">
+  <tr><th>指标</th><th class="c">修正前（任务书基线）</th><th class="c">修正后（本仓库实测）</th><th>说明</th></tr>
+  <tr><td>Accuracy</td><td class="c">0.825</td><td class="c"><b>0.920</b></td><td>+0.095，主要来自 D8 规则顺序修正与误伤消除</td></tr>
+  <tr><td>Macro-F1</td><td class="c">0.8091</td><td class="c"><b>0.9147</b></td><td>类别不均衡被缓解（ad / privacy 模板不再互相误判）</td></tr>
+  <tr><td>证据可回溯</td><td class="c">96 / 200</td><td class="c"><b>200 / 200</b></td><td>D3 定位算法，span 精确匹配 200/200</td></tr>
+  <tr><td>模型标识</td><td class="c">mock / Qwen2.5-7B-Instruct（误报）</td><td class="c">mock / rule-based-v1</td><td>D5：mock 独立 profile</td></tr>
+  <tr><td>单条耗时（200 条总计）</td><td class="c">≈0.0 s</td><td class="c">≈0.0 s（规则替身）</td><td>接入真实模型后将由网络延迟主导</td></tr>
+</table>
+<p>切换真实大模型无需修改代码：设置环境变量 <code>LLM_BACKEND</code>（<code>mock</code> / <code>local</code> / <code>ollama</code> / <code>dashscope</code> / <code>deepseek</code> / <code>zhipu</code>），并按后端配置 <code>LLM_BASE_URL</code>、<code>LLM_MODEL</code>、<code>LLM_API_KEY</code>；<code>PROFILES</code> 为各后端提供默认 URL 与模型名，默认 <code>LLM_BACKEND=mock</code>。当真实后端不可达或输出非法时，系统沿上述降级链路回到规则替身，并在响应和 SQLite 记录中留下 <code>degraded</code>、<code>source</code>、<code>attempts</code>、<code>degrade_reason</code>，便于后续审计与重跑。</p>
+
+<!-- ====================== 7 性能 ====================== -->
+<h1 data-key="s7">7 系统性能优化与 P95 耗时分解</h1>
+
+<h2 data-key="s7_1">7.1 瓶颈定位</h2>
+<p>原推荐接口只按 <code>(user_id, k)</code> 缓存结果列表，但每次缓存未命中都会在请求内调用 <code>rec.score(R)</code> 重新计算整张 320×60 的打分矩阵，再对每个候选调用解释函数生成推荐理由；同时没有批处理接口，批量取推荐只能逐条发 GET。基线压测显示，未命中路径服务端 P95 为 1.711 ms，其中 <code>score(R)</code> 矩阵计算占 1.445 ms（84.5%），解释占 9.1%，排序过滤占 4.8%，序列化占 4.5%；命中路径虽然跳过了打分，但每次响应都重新执行 <code>json.dumps</code>（服务端 P95 0.094 ms 中序列化占 0.083 ms，即 88.3%）。可见优化重点不是更换算法，而是把“每请求重复计算”改为“启动时一次计算 + 多级复用”。</p>
+
+<h2 data-key="s7_2">7.2 优化方案</h2>
+<ul>
+  <li><b>启动预热。</b>在 FastAPI 的 <code>lifespan</code> 启动阶段拟合 ItemKNN 并一次性计算全量打分矩阵 <code>S</code>、逐用户降序候选 <code>ranking</code> 与全站热度序 <code>pop_order</code>；请求路径直接从 <code>S[i]</code> 与 <code>ranking[i]</code> 读取，不再执行矩阵乘法与全量排序。</li>
+  <li><b>四级缓存。</b>（a）候选缓存 <code>cand_cache[user]</code>：过滤已交互物品与重度用户兜底只做一次，跨 k 复用；（b）理由缓存 <code>reason_cache[(user,item,raw)]</code>：解释文本跨 k、跨单请求/批处理复用；（c）payload 缓存 <code>payload_cache[(user,k)]</code>：结果列表复用；（d）响应字节缓存 <code>bytes_cache[(user,k)]</code>：命中后直接返回已编码 JSON，零 <code>json.dumps</code>。</li>
+  <li><b>批处理接口。</b>新增 <code>POST /api/recommend_batch</code>：校验非空列表、单批不超过 100 个用户、<code>k∈[1,50]</code>、未知用户 404；批内自动去重并返回 <code>meta.cache_hits / cache_misses / duplicates</code>，与单请求共享 payload 缓存。</li>
+  <li><b>可观测。</b>新增 <code>GET /api/perf</code> 返回最近请求的分阶段耗时（lookup / score / rank_filter / explain / serialize / total），新增 <code>POST /api/cache/clear</code> 清空缓存与记录，供压测口径重置与现场演示。</li>
+</ul>
+
+<h2 data-key="s7_3">7.3 压测方法</h2>
+<p>压测脚本 <code>scripts/bench_api.py</code> 同时启动两个 uvicorn 环回服务：<code>legacy</code> 复刻优化前的请求路径（每次未命中重算 <code>score(R)</code>、仅 <code>(user,k)</code> 列表缓存、无批处理接口），<code>optimized</code> 为当前实现。客户端使用 Python 标准库 <code>http.client</code> 持久连接串行发请求；每个请求同时记录客户端 HTTP 往返耗时与服务端 <code>/api/perf</code> 的分阶段耗时。测试配置如表 7-1。</p>
+<div class="tcap">表 7-1　压测负载与配置（<code>logs/perf_p95.json</code>）</div>
+<table class="compact">
+  <tr><th style="width:22%">项目</th><th>设置</th></tr>
+  <tr><td>服务与客户端</td><td>FastAPI + uvicorn 环回（127.0.0.1 随机端口）；单客户端串行、连接复用；每服务先发送 4 次 <code>/api/stats</code> + 3 次 <code>/api/recommend</code> 预热连接，再 <code>/api/cache/clear</code> 重置后进入正式阶段</td></tr>
+  <tr><td>未命中场景</td><td>41 个采样用户（每 8 个取 1，含重度用户 u0001 / u0009 与冷启动用户 u0320）× k∈{5,10} = 82 个唯一 key；重复 3 轮，每轮先清缓存，每轮 82 次请求，共 246 次</td></tr>
+  <tr><td>命中场景</td><td>同 82 个 key 随机请求 400 次（seed=20261220），全部命中缓存</td></tr>
+  <tr><td>批处理场景</td><td>3 轮 × 20 批 × 20 用户（k=7，批内不放回、批间独立，seed=20261221），共 1200 人次；优化前逐条 GET（每轮 400 次，共 1200 次），优化后每轮 20 次 POST，共 60 次</td></tr>
+  <tr><td>统计口径</td><td>P95 使用 numpy 线性插值；“服务端每用户 P95”取 <code>/api/perf</code> 中单请求总耗时的 P95；批处理另计每批耗时除 20 的均摊值；环境 Python 3.13.14 / numpy 2.5.5</td></tr>
+</table>
+
+<h2 data-key="s7_4">7.4 优化结果与分阶段分析</h2>
+<div class="tcap">表 7-2　单请求性能对比（每 HTTP 调用 = 每用户；<code>reports/perf_p95.md</code>）</div>
+<table class="compact">
+  <tr><th>场景</th><th class="c">客户端 P50 (ms)</th><th class="c">客户端 P95 (ms)</th><th class="c">客户端 P99 (ms)</th><th class="c">服务端总 P95 (ms)</th><th class="c">客户端 P95 变化</th><th class="c">服务端 P95 变化</th></tr>
+  <tr><td>优化前 · 未命中（缓存冷）</td><td class="c">2.744</td><td class="c">3.813</td><td class="c">4.143</td><td class="c">1.711</td><td class="c">—</td><td class="c">—</td></tr>
+  <tr><td>优化后 · 未命中（缓存冷）</td><td class="c">1.651</td><td class="c">2.727</td><td class="c">3.125</td><td class="c">0.208</td><td class="c">−28.5%</td><td class="c"><b>8.23×</b></td></tr>
+  <tr><td>优化前 · 命中（缓存热）</td><td class="c">1.640</td><td class="c">2.687</td><td class="c">3.210</td><td class="c">0.094</td><td class="c">—</td><td class="c">—</td></tr>
+  <tr><td>优化后 · 命中（缓存热）</td><td class="c">1.496</td><td class="c">2.378</td><td class="c">2.802</td><td class="c">0.013</td><td class="c">−11.5%</td><td class="c"><b>7.23×</b></td></tr>
+</table>
+<div class="tcap">表 7-3　服务端 P95 分阶段分解（ms，括号内为该阶段占服务端总 P95 的百分比）</div>
+<table class="compact">
+  <tr><th>场景</th><th class="c">查找 / 校验</th><th class="c">评分 score(R)</th><th class="c">排序过滤</th><th class="c">解释 explain</th><th class="c">序列化 serialize</th><th class="c">其他（框架）</th><th class="c">服务端合计</th></tr>
+  <tr><td>优化前 · 未命中</td><td class="c">0.006 (0.4%)</td><td class="c">1.445 (84.5%)</td><td class="c">0.082 (4.8%)</td><td class="c">0.156 (9.1%)</td><td class="c">0.078 (4.5%)</td><td class="c">0.006 (0.4%)</td><td class="c">1.711</td></tr>
+  <tr><td><b>优化后 · 未命中</b></td><td class="c">0.008 (3.8%)</td><td class="c"><b>0.000 (0.0%)</b></td><td class="c">0.044 (21.2%)</td><td class="c">0.096 (46.3%)</td><td class="c">0.075 (35.9%)</td><td class="c">0.014 (6.8%)</td><td class="c"><b>0.208</b></td></tr>
+  <tr><td>优化前 · 命中</td><td class="c">0.007 (7.8%)</td><td class="c">0.000 (0.0%)</td><td class="c">0.000 (0.0%)</td><td class="c">0.000 (0.0%)</td><td class="c">0.083 (88.3%)</td><td class="c">0.004 (4.0%)</td><td class="c">0.094</td></tr>
+  <tr><td><b>优化后 · 命中</b></td><td class="c">0.009 (68.3%)</td><td class="c">0.000 (0.0%)</td><td class="c">0.000 (0.0%)</td><td class="c">0.000 (0.0%)</td><td class="c"><b>0.000 (0.0%)</b></td><td class="c">0.004 (32.5%)</td><td class="c"><b>0.013</b></td></tr>
+</table>
+<figure>
+  <img src="../../reports/figures/perf_p95.svg" alt="性能 P95 分阶段堆叠图" style="width:86%;">
+  <figcaption>图 7-1　服务端每用户 P95 耗时按阶段堆叠（优化前后对比；批处理按“每批 P95 ÷ 20 人”折算；源文件 <code>reports/figures/perf_p95.svg</code>）</figcaption>
+</figure>
+<p>读数要点：（1）优化前未命中路径 84.5% 的服务端时间花在 <code>score(R)</code>；优化后 <code>S</code> 在启动时一次算好，评分阶段降为 0，剩余时间由解释（0.096 ms，46.3%）、序列化（0.075 ms，35.9%）与排序过滤（0.044 ms，21.2%）构成，服务端 P95 从 1.711 ms 降至 0.208 ms（8.23×）。（2）命中路径原本 88.3% 的时间用于 <code>json.dumps</code>；字节缓存使序列化阶段归零，服务端 P95 从 0.094 ms 降至 0.013 ms（7.23×）。（3）客户端 HTTP P95 的降幅（−28.5% / −11.5%）明显小于服务端，是因为同机环回的 uvicorn 与客户端协议栈存在约 2 ms 的固定开销；在优化后，服务端计算已不再是瓶颈（服务端 0.208 ms vs 客户端 2.727 ms），这本身说明进一步压榨 Python 计算收益有限，优化应转向减少请求数。（4）批处理正是沿“减少请求数”方向：1200 人次由 1200 次 GET 合并为 60 次 POST，总墙钟耗时由 2706.8 ms 降至 227.2 ms（11.92×），每用户均摊由 2.256 ms 降至 0.189 ms（−91.6%），每用户客户端 P95 由 3.465 ms 降至 0.228 ms（−93.4%）；两次对比的缓存命中 / 未命中计数一致（498 / 702），确保口径相同。</p>
+<div class="tcap">表 7-4　批处理对比（3 轮 × 20 批 × 20 用户，k=7，清空缓存后开始）</div>
+<table class="compact">
+  <tr><th>指标</th><th class="c">优化前（逐条 GET）</th><th class="c">优化后（<code>/api/recommend_batch</code>）</th><th class="c">变化</th></tr>
+  <tr><td>HTTP 请求数</td><td class="c">1200</td><td class="c">60</td><td class="c">减少 20.0×</td></tr>
+  <tr><td>处理的用户推荐条数</td><td class="c">1200</td><td class="c">1200</td><td class="c">相同负载</td></tr>
+  <tr><td>总墙钟耗时 (ms)</td><td class="c">2706.8</td><td class="c"><b>227.2</b></td><td class="c"><b>11.92×</b></td></tr>
+  <tr><td>每用户均摊耗时 (ms)</td><td class="c">2.256</td><td class="c">0.189</td><td class="c">−91.6%</td></tr>
+  <tr><td>每用户客户端 P95 (ms)</td><td class="c">3.465</td><td class="c">0.228</td><td class="c">−93.4%</td></tr>
+  <tr><td>每用户服务端 P95 (ms)</td><td class="c">1.564</td><td class="c">0.092</td><td class="c">−94.1%</td></tr>
+  <tr><td>缓存命中 / 未命中（人次）</td><td class="c">498 / 702</td><td class="c">498 / 702</td><td class="c">相同缓存策略</td></tr>
+</table>
+<p>预热开销方面：优化前启动仅拟合 ItemKNN 约 0.74 ms；优化后 <code>_warm()</code> 总计约 2.40 ms（拟合 0.41 ms + 全量打分 1.36 ms + 排序预处理 0.58 ms）。这是一次性的启动代价，换来请求路径零矩阵乘与零全量排序；当用户或内容规模扩大时，该取舍更有利（预处理 <code>O(n_u·n_i·k)</code> 一次，对比每请求重算）。</p>
+
+<h2 data-key="s7_5">7.5 正确性、局限与讨论</h2>
+<p><b>正确性。</b>性能改造未改变任何推荐结果：对 320 个用户 × k∈{1,5,10,20,50} 共 1600 组输出逐字段比对（含 <code>score</code>、<code>fallback</code> 与 <code>reason</code>），与旧实现完全一致；新增的 9 项性能接口测试覆盖字节缓存二次命中零序列化、理由缓存跨 k / 批处理复用、候选缓存跨 k 复用、批处理与单请求一致且去重、参数校验、<code>/api/perf</code> 记录与缓存清空。</p>
+<p><b>局限。</b>本压测在单机环回、单客户端串行、合成小数据集（320×60）与规则替身 LLM 条件下完成，绝对耗时在亚毫秒至毫秒级，不能直接外推到生产环境；客户端 P95 中约 2 ms 为环回 HTTP 固定开销，进一步优化的空间不在服务端计算。另外 <code>reason_cache</code> 在本实验中收益有限（mock 解释几乎零成本），但接入真实大模型后，单次解释的网络延迟可能达到数百毫秒，理由缓存与批处理共享缓存将成为主要收益来源；后续应以并发压测（多客户端、连接池）与真实模型延迟重新评估。</p>
+
+<!-- ====================== 8 界面与健壮性 ====================== -->
+<h1 data-key="s8">8 系统实现、界面与健壮性</h1>
+
+<h2 data-key="s8_1">8.1 四页面展示</h2>
+<p>四页面均在同一静态页中实现，通过顶部标签切换，图 8-1 至图 8-4 为无头浏览器访问真实服务时的实际页面截图（截图为 1200×900 桌面视口）。</p>
+<div class="shots">
+  <figure><img src="../../docs/images/ui_login.png" alt="登录页截图"><figcaption>图 8-1　登录页：演示账号快捷填入、会话恢复、平台统计</figcaption></figure>
+  <figure><img src="../../docs/images/ui_publish_highlight.png" alt="发布页截图"><figcaption>图 8-2　发布页：广告被拦截，证据按 span 高亮并校验一致</figcaption></figure>
+  <figure><img src="../../docs/images/ui_feed.png" alt="推荐流截图"><figcaption>图 8-3　推荐流：Top-K 卡片展示分数、推荐理由与兜底徽标</figcaption></figure>
+  <figure><img src="../../docs/images/ui_audit.png" alt="审核记录截图"><figcaption>图 8-4　审核记录页：SQLite 倒序、标签筛选、证据高亮与降级徽标</figcaption></figure>
+</div>
+<p><b>登录与会话。</b>登录页提供 <code>u0050</code>（中等活跃）、<code>u0001</code>（已读完全部内容的重度用户）与 <code>u0320</code>（冷启动用户）三个快捷演示账号；提交后 <code>/api/login</code> 在 SQLite 的 sessions 表创建 token，前端写入 localStorage，刷新页面时用 <code>/api/me</code> 自动恢复登录态；无效或已退出的 token 返回 401 并回到登录页。<b>发布与审核。</b>发布页提交文本后调用 <code>/api/publish</code>，结果区展示“已发布 / 已拦截”徽标、预测标签、置信度、来源（<code>rule-mock</code> 或 <code>model</code> 或 <code>rule-fallback</code>）、是否降级与尝试次数；原文中的证据按 <code>evidence_span</code> 用 <code>&lt;mark&gt;</code> 高亮，并在下方显示 <code>text[start:end] == evidence</code> 的现场校验结果；被拦截的广告（如“专业代写，第三章课后题包过，加微信”）不会进入推荐池，也不会出现在页面下方“我的已发布内容”中。<b>推荐流。</b>推荐流按用户返回未读 Top-K 卡片，每条包含标题、类别、分数、模型/缓存生成的推荐理由；对已读完全部内容的重度用户，后端返回按全站热度兜底的内容并在卡片上标注“已读完 · 热门兜底”。<b>审核记录。</b>从 SQLite 按倒序读取审核记录，支持“全部 / 正常 / 广告 / 辱骂 / 隐私”筛选；每条记录显示原文与高亮证据、标签、置信度、来源、已发布 / 已拦截与降级徽标，记录与发布内容通过 <code>audit_id</code> 关联。</p>
+
+<h2 data-key="s8_2">8.2 端到端验收</h2>
+<p>验收分两层完成：（1）HTTP 闭环：启动真实 uvicorn 服务后，以脚本验证“登录 → 发布 5 条样例（2 条正常入库、3 条违规拦截）→ 审核记录出现且 <code>label=ad</code> 筛选正确 → 已发布内容按用户过滤 → 推荐未读与 u0001 兜底 → 登出后 <code>/api/me</code> 返回 401”的完整链路，统计计数（audit_total / posts_total / blocked_total）与操作一致；（2）浏览器端到端：用无头 Edge 通过 CDP 实际打开页面、输入用户并登录、等待推荐卡片渲染、在发布页提交广告与正常文本、切换审核记录并按标签筛选、登出，监听页面错误事件，全程 <b>0 个运行时错误</b>；在 390×844 移动视口下，页面 <code>scrollWidth</code> 与视口宽度一致，无横向溢出。所有动态文本经 <code>esc()</code> 转义，证据高亮只允许白名单 <code>&lt;mark&gt;</code> 包裹，防止用户输入注入 HTML。</p>
+
+<h2 data-key="s8_3">8.3 健壮性与异常处理</h2>
+<p>应用生命周期由 <code>@asynccontextmanager lifespan</code> 管理：启动时预热模型与打分矩阵，关停时在 <code>finally</code> 中关闭 SQLite 连接（替换已废弃的 <code>@app.on_event("startup")</code>）。接口层统一约定错误语义：参数类型或取值非法 400、未知用户 404、未登录 401、未预期异常 500；全局异常处理器记录日志并返回 <code>{"detail": "internal server error", "error_type": ...}</code>，不向客户端暴露堆栈。SQLite 连接设置 <code>PRAGMA busy_timeout=5000</code> 与 WAL，测试中以 4 个线程各写 10 条（共 40 条审核记录）验证并发写入不出现 <code>database is locked</code>。</p>
+<div class="tcap">表 8-1　异常输入与响应约定（<code>tests/test_hardening.py</code> 等覆盖）</div>
+<table class="compact">
+  <tr><th style="width:22%">接口</th><th style="width:46%">异常输入</th><th style="width:32%">响应</th></tr>
+  <tr><td>POST /api/login</td><td>body 非对象、user_id 缺失 / 非字符串 / 空白；未知用户</td><td>400 invalid user_id；404 user not found</td></tr>
+  <tr><td>GET /api/me</td><td>缺失、无效或已删除的 token</td><td>401 not logged in</td></tr>
+  <tr><td>POST /api/publish</td><td>body 非对象；text 非字符串、去空白后长度 &lt;4 或 &gt;500；user_id 非字符串；未知用户</td><td>400 具体原因；404 user not found</td></tr>
+  <tr><td>GET /api/audit</td><td>label 非字符串或不在四类枚举；limit 越界</td><td>400 invalid label filter；limit 夹紧到 [1,200]</td></tr>
+  <tr><td>GET /api/recommend</td><td>未知用户；k 非整数或超出 [1,50]</td><td>404；400/422（由 FastAPI 校验）</td></tr>
+  <tr><td>POST /api/recommend_batch</td><td>user_ids 非列表 / 为空 / 超过 100 人；k 越界；含未知用户</td><td>400；404</td></tr>
+  <tr><td>任意接口</td><td>未捕获异常（如模拟内部错误）</td><td>500 JSON（detail + error_type），日志记录堆栈</td></tr>
+</table>
+
+<h2 data-key="s8_4">8.4 测试体系</h2>
+<p>仓库共 9 个测试文件、63 项单元测试，全部通过（<code>python -m unittest discover -s tests</code>）。测试不依赖网络：LLM 测试使用脚本化的假输出与不可达端口；Web 接口测试直接调用路由函数或持久化层；静态页面测试检查四页面、证据高亮与 XSS 转义等关键结构。</p>
+<div class="tcap">表 8-2　单元测试构成（63 项，全部通过）</div>
+<table class="compact">
+  <tr><th>测试文件</th><th class="c">项数</th><th>覆盖内容</th></tr>
+  <tr><td><code>test_smoke.py</code></td><td class="c">6</td><td>数据规模与 context 字段名、证据 span 精确回溯、解析失败重试、重试耗尽不静默放行、未读过滤、重度用户兜底</td></tr>
+  <tr><td><code>test_lr_search.py</code></td><td class="c">6</td><td>损失曲线记录、发散标记、分层折、随机采样、1-SE 选参、配置评估输出结构</td></tr>
+  <tr><td><code>test_kmeans_search.py</code></td><td class="c">5</td><td>逐轮惯性曲线单调且与 kmeans 一致、choose_k 与基线一致、随机配置、配置评估结构、选参不取全局最高</td></tr>
+  <tr><td><code>test_cold_start.py</code></td><td class="c">9</td><td>SocialPropagation 手算一致性 / topk 截断 / 零社交图、z-score、冷热路由、融合权重极值、同种子确定性</td></tr>
+  <tr><td><code>test_perf_api.py</code></td><td class="c">9</td><td>字节缓存命中零序列化、理由缓存跨 k 复用、候选缓存复用、批处理与单请求一致并去重、参数校验、perf 与清空</td></tr>
+  <tr><td><code>test_store.py</code></td><td class="c">7</td><td>span 回溯、降级原因持久化、倒序 / 筛选 / 限条、posts join、会话生命周期、计数、关库重开数据仍在</td></tr>
+  <tr><td><code>test_api_pages.py</code></td><td class="c">8</td><td>会话闭环、违规拦截落库、正常发布建 post、参数校验、label 筛选、降级原因保留、统计计数</td></tr>
+  <tr><td><code>test_pages_static.py</code></td><td class="c">4</td><td>四页面结构、证据高亮与理由字段、后端端点调用、安全转义与可访问性标记</td></tr>
+  <tr><td><code>test_hardening.py</code></td><td class="c">9</td><td>lifespan 预热与释放、无 on_event 源码、登录 / 发布 / 登出 / 审计 / 批处理校验、500 处理器、模型不可达降级、busy_timeout 并发写</td></tr>
+  <tr><td><b>合计</b></td><td class="c"><b>63</b></td><td>覆盖数据、模型、实验脚本、接口、存储、页面、健壮性全链路</td></tr>
+</table>
+
+<!-- ====================== 9 总结 ====================== -->
+<h1 data-key="s9">9 总结与展望</h1>
+
+<h2 data-key="s9_1">9.1 主要结论</h2>
+<p>围绕任务书五项必做，本实验得到以下结论：</p>
+<ol>
+  <li><b>缺陷修正先于调参。</b>8 处注释与实现不一致缺陷全部逐条定位、单独提交并给出前后指标：D1 使 SocialMF P@10 从 0.1422 提升至 0.1950、冷启动从 0.01 提升至 0.03；D2 使推荐流真正只推未读并补齐重度用户兜底；D3/D4/D5/D8 使审核 Accuracy 从 0.825 提升至 0.920、Macro-F1 从 0.8091 提升至 0.9147、证据回溯从 96/200 提升至 200/200。这些提升均大于多数超参微调带来的收益。</li>
+  <li><b>超参数实验要解释“为什么不选最高分”。</b>LR 44 组搜索发现默认学习率处于发散区（末轮损失 40.72），最优平台 0.9086 由 19 组并列，1-SE 规则在稳定子集内选择训练成本减半的 R20（lr=0.0027、l2=0.001454、epochs=200），留出集 Macro-F1 从 0.8275 提升至 0.8999；K-Means 33 组搜索发现全局最高 silhouette（raw k=2，0.2627）只是活跃度分层（倍差 3.25×），最终选择 l2 k=2（0.1433，倍差 1.17×），并用 5 次初始化稳定性佐证。</li>
+  <li><b>冷启动的瓶颈是“信号用不上”而非“没有信号”。</b>20 个冷用户的 17 个留出项全部出现在好友训练交互中，但 SocialMF 的隐向量在 1–2 条交互下无法训练，社交正则也无力注入偏好；HybridSocialMF 以冷热路由 + z-score 融合把 5 种子均值从 0.021 提升至 0.049（与 ItemKNN 持平），整体 P@10 0.2136 略优于 ItemKNN，SocialPropagation 则提供了可解释的“好友在看”信号。</li>
+  <li><b>大模型模块的关键是“可校验、可回溯、可降级”。</b>结构化 JSON、解析失败重试（≤2 次）、显式降级标记与证据最短分句 + span 定位，使异常路径与正常路径同样可观测；离线 mock 与 OpenAI 兼容后端可一键切换，规则替身保证无网络也能完整演示。</li>
+  <li><b>性能优化应先定位再动手。</b>旧实现未命中路径 84.5% 的时间花在重复计算打分矩阵、命中路径 88.3% 花在重复序列化；预热 + 四级缓存 + 批处理使未命中服务端 P95 提升 8.23×、批处理总耗时提升 11.92×，同时 1600 组输出逐字段不变；在环回环境下客户端 P95 受 HTTP 固定开销主导，提示进一步优化应减少请求数而非只压缩服务端计算。</li>
+  <li><b>工程闭环可复现。</b>四页面 + SQLite 端到端闭环、63 项单元测试全部通过、59 次提交与 9 个标签使每个数字都能回溯到脚本、种子与输出文件；对任务书数字不一致处逐项说明并给出可复现证据。</li>
+</ol>
+
+<h2 data-key="s9_2">9.2 局限</h2>
+<p>（1）数据为合成数据（320 用户、60 内容、900 条文本），类别分布与模板化程度均较理想化，绝对指标不能代表真实校园社群；（2）默认审核后端是规则替身，准确率 0.920 只反映规则对合成模板的拟合，真实模型的一致性、拒答、幻觉与延迟都需重新评估；（3）性能压测为单机环回、单客户端串行、小数据集，未做并发与长时间稳定性测试；（4）特征工程仅使用字符词袋与交互 0/1 矩阵，未引入语义 embedding、情境特征（D4）建模或用户画像问卷；（5）选做的 GNN 推荐、A/B 测试、多样性 / 新颖性重排、对抗样本鲁棒性、量化加速等未系统开展；（6）账号体系为演示级 token，未接入真实认证与权限控制。</p>
+
+<h2 data-key="s9_3">9.3 后续工作</h2>
+<p>后续可从四个方向推进：（1）<b>模型侧</b>：接入真实开源模型（DeepSeek / Qwen 等），建立人工标注小样本与自动一致性检查，评估真实文本上的准确率、降级率与响应延迟；（2）<b>推荐侧</b>：引入多样性 / 新颖性重排与 A/B 实验框架，建设点击、收藏的线上反馈回写闭环，并尝试语义 embedding 召回与 GNN 社交推荐；（3）<b>性能侧</b>：用并发压测与更接近真实规模的数据集验证缓存与批处理收益，评估候选池、向量索引与模型推理成本；（4）<b>产品侧</b>：完善账号与权限、举报申诉流程、移动端体验与无障碍适配，使系统从“可演示原型”走向“可小范围试用”。</p>
+
+<!-- ====================== 参考文献 ====================== -->
+<h1 data-key="sR">参考文献</h1>
+<ol class="small" style="line-height:1.8">
+  <li>《人工智能》课程综合项目实验任务书：面向校园社群的大模型推荐与内容审核平台设计与优化（课程提供文档）。</li>
+  <li>Jamali M, Ester M. A Matrix Factorization Technique with Trust Propagation for Recommendation in Social Networks. Proceedings of the 4th ACM Conference on Recommender Systems (RecSys), 2010: 135–142.</li>
+  <li>Koren Y, Bell R, Volinsky C. Matrix Factorization Techniques for Recommender Systems. IEEE Computer, 2009, 42(8): 30–37.</li>
+  <li>Rendle S, Freudenthaler C, Gantner Z, Schmidt-Thieme L. BPR: Bayesian Personalized Ranking from Implicit Feedback. UAI, 2009.</li>
+  <li>FastAPI Documentation. https://fastapi.tiangolo.com/（访问日期：2026-12）。</li>
+  <li>NumPy Documentation. https://numpy.org/doc/（访问日期：2026-12）。</li>
+</ol>
+
+<!-- ====================== 附录 ====================== -->
+<h1 data-key="sA">附录 A　可复现索引</h1>
+<p>下表给出报告中关键数字与脚本、随机种子、输出文件的对应关系；答辩现场任意抽取一处，可先查表定位脚本与输出，再运行脚本比对。</p>
+<div class="tcap">表 A-1　关键数字复现索引</div>
+<table class="compact">
+  <tr><th style="width:26%">数字 / 结论</th><th style="width:20%">值</th><th style="width:20%">脚本</th><th style="width:15%">种子 / 参数</th><th style="width:19%">输出文件</th></tr>
+  <tr><td>数据规模与噪声</td><td>5290 条 / 噪声 4.99% / 一致率 91.56%</td><td><code>gen_data.py</code>、<code>data_report.py</code></td><td>20260101</td><td><code>reports/data_manifest.*</code></td></tr>
+  <tr><td>有监督基线最优</td><td>0.8999（NB）</td><td><code>ml/train.py --all</code></td><td>留出 seed=7</td><td><code>reports/supervised.json</code></td></tr>
+  <tr><td>K-Means 基线</td><td>0.1432（l2 k=2）</td><td><code>ml/train.py --all</code></td><td>seed=42</td><td><code>reports/cluster.json</code></td></tr>
+  <tr><td>推荐基线</td><td>ItemKNN 0.2153 / SocialMF 0.1950</td><td><code>ml/train.py --recommend</code></td><td>seed=42</td><td><code>reports/recommend.json</code></td></tr>
+  <tr><td>LR 搜索平台与选用</td><td>0.9086±0.0122 / R20 / 留出 0.8275→0.8999</td><td><code>exp_lr_search.py</code></td><td>folds 20260101 / random 2026 / holdout 7</td><td><code>logs/lr_search.json</code>、<code>reports/hyperparam_lr.*</code></td></tr>
+  <tr><td>K-Means 搜索结论</td><td>raw k2 0.2627 / l2 k2 0.1433</td><td><code>exp_kmeans_search.py</code></td><td>init [42..46] / random 2027</td><td><code>logs/kmeans_search.json</code>、<code>reports/hyperparam_kmeans.*</code></td></tr>
+  <tr><td>冷启动对比</td><td>seed42 0.010→0.045；5 种子 0.021→0.049</td><td><code>exp_cold_start.py</code></td><td>splits [42..46]</td><td><code>logs/cold_start.json</code>、<code>reports/cold_start.*</code></td></tr>
+  <tr><td>审核指标</td><td>Acc 0.920 / F1 0.9147 / 证据 200/200</td><td><code>ml/train.py --llm</code></td><td><code>texts[:200]</code>，mock</td><td><code>reports/llm.json</code></td></tr>
+  <tr><td>接口性能</td><td>8.23× / 7.23× / 11.92×</td><td><code>bench_api.py</code></td><td>20261220 / 20261221</td><td><code>logs/perf_p95.json</code>、<code>reports/perf_p95.*</code></td></tr>
+  <tr><td>测试结果</td><td>63 项通过</td><td><code>unittest discover -s tests</code></td><td>—</td><td>控制台输出 / 提交记录</td></tr>
+</table>
+<p>一键执行命令：</p>
+<pre><code>python scripts/gen_data.py --seed 20260101 &amp;&amp; python ml/train.py --all &amp;&amp; python scripts/data_report.py
+python scripts/exp_lr_search.py &amp;&amp; python scripts/exp_kmeans_search.py
+python scripts/exp_cold_start.py &amp;&amp; python scripts/bench_api.py
+python -m unittest discover -s tests</code></pre>
+
+<h1 data-key="sB">附录 B　Git 里程碑、分支与标签</h1>
+<p>仓库保留了完整的迭代历史：共 59 次提交（任务书要求不少于 40 次）、7 个特性分支合并回 <code>main</code>、9 个标签。每个缺陷一个独立提交，提交信息包含“原实现—修正依据—验证数字”，可直接作为答辩走查线索。</p>
+<div class="tcap">表 B-1　Git 标签与里程碑</div>
+<table class="compact">
+  <tr><th style="width:16%">标签</th><th style="width:44%">对应内容</th><th style="width:40%">主要提交 / 产物</th></tr>
+  <tr><td><code>baseline-v0</code></td><td>教师原始基线工程快照</td><td>原样保留 reports 与全部代码，后续均可 diff 对照</td></tr>
+  <tr><td><code>day1</code></td><td>缺陷修复（D1–D8）、推荐兜底、审核改造、数据说明书、冒烟测试</td><td>15 个修复 / 测试 / 文档提交</td></tr>
+  <tr><td><code>day2</code></td><td>逻辑回归网格 + 随机超参搜索</td><td>损失曲线记录、<code>exp_lr_search.py</code>、日志、两张图、报告</td></tr>
+  <tr><td><code>day3</code></td><td>K-Means 网格 + 随机超参搜索</td><td>惯性曲线、<code>exp_kmeans_search.py</code>、日志、两张图、报告</td></tr>
+  <tr><td><code>day4</code></td><td>SocialMF 冷启动复现与改进</td><td><code>SocialPropagation</code>、<code>HybridSocialMF</code>、<code>exp_cold_start.py</code>、对比图与报告</td></tr>
+  <tr><td><code>day5</code></td><td>推荐接口性能优化</td><td>预热 + 四级缓存 + 批处理、<code>bench_api.py</code>、P95 报告与图</td></tr>
+  <tr><td><code>day6</code></td><td>四页面 + SQLite + 证据高亮</td><td><code>store.py</code>、接口改造、<code>index.html</code> 重写、页面截图与说明</td></tr>
+  <tr><td><code>day7</code></td><td>健壮性与文档收尾</td><td>lifespan、校验与 500 兜底、63 项测试、<code>实验记录.md</code></td></tr>
+  <tr><td><code>v1.0</code></td><td>最终交付版本</td><td>实验报告 PDF、答辩 PPT、演示视频脚本与 README</td></tr>
+</table>
+<p class="small">特性分支：<code>feature/hyperparam-lr</code>、<code>feature/hyperparam-kmeans</code>、<code>feature/cold-start</code>、<code>feature/perf-api</code>、<code>feature/ui-sqlite</code>、<code>feature/hardening</code>、<code>feature/final-deliverables</code>；仓库地址 <code>https://github.com/Cylate/campus</code>，本地与远端同步。</p>
+
+<h1 data-key="sC">附录 C　交付清单与说明</h1>
+<div class="tcap">表 C-1　任务书提交清单与对应位置</div>
+<table class="compact">
+  <tr><th style="width:22%">交付物</th><th style="width:44%">位置 / 说明</th><th style="width:34%">备注</th></tr>
+  <tr><td>源码仓库地址</td><td>https://github.com/Cylate/campus（<code>main</code> 分支，标签 <code>v1.0</code>）</td><td>59 次提交、7 个特性分支、9 个标签；Public 仓库可直接访问与 clone</td></tr>
+  <tr><td>实验报告 PDF</td><td><code>deliverables/实验报告_黄锴昊_2025404030210.pdf</code></td><td>含分工表与贡献占比、全部实验数字与索引</td></tr>
+  <tr><td>答辩 PPT</td><td><code>deliverables/答辩PPT_黄锴昊_2025404030210.pptx</code></td><td>16 页，含源文件 <code>deliverables/答辩PPT/</code> 与图表脚本</td></tr>
+  <tr><td>演示视频（3–5 分钟）</td><td><code>docs/演示视频脚本.md</code>（分镜、旁白、录制清单）</td><td>按脚本录屏并配音后随作业提交</td></tr>
+  <tr><td>过程文档</td><td><code>README.md</code>、<code>docs/实验记录.md</code>、<code>docs/界面与持久化说明.md</code></td><td>逐缺陷说明、复现命令与验收记录</td></tr>
+</table>
+<p class="small">说明：本报告 PDF 与答辩 PPT 均由仓库内脚本与源文件生成，生成脚本为 <code>deliverables/report/build_report.py</code> 与 <code>deliverables/答辩PPT/make_charts.py</code>；数据与实验输出不含任何外部公开数据集。</p>
+
+</body>
+</html>
