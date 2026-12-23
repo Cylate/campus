@@ -1,0 +1,110 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', padding: '60px 60px', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+    <Box style={{ height: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.2 }}>系统架构：四层解耦，数据到页面全链路</Text>
+        <Text style={{ fontSize: 15, color: '#1E4FA8', letterSpacing: 1.5 }}>02 / 系统架构</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D6DCE5', width: 1160 }} />
+    <Box style={{ height: 14 }} />
+    <Box style={{ height: 528, flexDirection: 'column', gap: 14 }}>
+        <Box style={{ height: 256, flexDirection: 'row' }}>
+            <Box style={{ width: 266, height: 256, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 14, padding: '14px 18px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#0E3F8C' }}>01 数据层</Text>
+                <Text style={{ fontSize: 14, color: '#1E4FA8', marginTop: 2 }}>scripts/gen_data.py</Text>
+                <Box style={{ height: 14 }} />
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>gen_data.py 合成 · seed 固定</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>D1 5290 条 · 噪声 4.99%</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>D2 900 条 · 四类标签</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>D3 971 条边 · 度 6.07</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>D4 5290 行 · 晚间 25.2%</Text>
+                <Box style={{ flex: 1 }} />
+                <Text style={{ fontSize: 14.5, color: '#64748B' }}>产物：data/*.csv</Text>
+            </Box>
+            <Box style={{ width: 32, height: 256, justifyContent: 'center', alignItems: 'center' }}>
+                <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1E4FA8' }}>→</Text>
+            </Box>
+            <Box style={{ width: 266, height: 256, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 14, padding: '14px 18px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#0E3F8C' }}>02 算法与模型层</Text>
+                <Text style={{ fontSize: 14, color: '#1E4FA8', marginTop: 2 }}>ml/*.py · 四类模型 / 四种推荐</Text>
+                <Box style={{ height: 14 }} />
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>LR / KNN / NB / CART</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>K-Means + 轮廓系数</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>ItemKNN / MF / SocialMF</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>SocialPropagation</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>HybridSocialMF 融合</Text>
+                <Box style={{ flex: 1 }} />
+                <Text style={{ fontSize: 14.5, color: '#64748B' }}>ml/train.py + 实验脚本</Text>
+            </Box>
+            <Box style={{ width: 32, height: 256, justifyContent: 'center', alignItems: 'center' }}>
+                <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1E4FA8' }}>→</Text>
+            </Box>
+            <Box style={{ width: 266, height: 256, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 14, padding: '14px 18px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#0E3F8C' }}>03 大模型与服务层</Text>
+                <Text style={{ fontSize: 14, color: '#1E4FA8', marginTop: 2 }}>llm_client.py · main.py · store.py</Text>
+                <Box style={{ height: 14 }} />
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>mock 离线 / OpenAI 兼容</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>JSON 校验 · 重试 ≤2 次</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>证据 span + 关键词定位</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>预热 · 四级缓存 · 批处理</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>SQLite 三表持久化</Text>
+                <Box style={{ flex: 1 }} />
+                <Text style={{ fontSize: 14.5, color: '#64748B' }}>降级标记 degraded / reason</Text>
+            </Box>
+            <Box style={{ width: 32, height: 256, justifyContent: 'center', alignItems: 'center' }}>
+                <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1E4FA8' }}>→</Text>
+            </Box>
+            <Box style={{ width: 266, height: 256, background: '#F0F5FC', border: '1px solid #C9D8EE', borderRadius: 14, padding: '14px 18px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#0E3F8C' }}>04 交互与验证层</Text>
+                <Text style={{ fontSize: 14, color: '#1E4FA8', marginTop: 2 }}>app/static/index.html · tests</Text>
+                <Box style={{ height: 14 }} />
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>四页面：登录 · 发布</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>推荐流 · 审核记录</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>证据高亮 · 理由可查</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>63 项单元测试</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.5 }}>reports / logs 全量产物</Text>
+                <Box style={{ flex: 1 }} />
+                <Text style={{ fontSize: 14.5, color: '#64748B' }}>端到端 0 运行时错误</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 258, flexDirection: 'row', gap: 24 }}>
+            <Box style={{ width: 568, height: 258, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '14px 22px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#0E3F8C' }}>接口约定：核心 REST 端点</Text>
+                <Box style={{ height: 6 }} />
+                <Box style={{ flexDirection: 'row', gap: 20 }}>
+                    <Box style={{ flex: 1, flexDirection: 'column' }}>
+                        <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.45 }}>POST /api/login</Text>
+                        <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.45 }}>GET&nbsp;&nbsp;/api/me</Text>
+                        <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.45 }}>POST /api/logout</Text>
+                        <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.45 }}>POST /api/publish</Text>
+                        <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.45 }}>GET&nbsp;&nbsp;/api/recommend</Text>
+                        <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.45 }}>POST /api/recommend_batch</Text>
+                    </Box>
+                    <Box style={{ flex: 1, flexDirection: 'column' }}>
+                        <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.45 }}>GET&nbsp;&nbsp;/api/audit?label=</Text>
+                        <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.45 }}>GET&nbsp;&nbsp;/api/posts</Text>
+                        <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.45 }}>GET&nbsp;&nbsp;/api/stats</Text>
+                        <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.45 }}>GET&nbsp;&nbsp;/api/perf</Text>
+                        <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.45 }}>POST /api/cache/clear</Text>
+                    </Box>
+                </Box>
+                <Box style={{ flex: 1 }} />
+                <Text style={{ fontSize: 15, color: '#64748B' }}>校验：400 参数 · 404 用户 · 401 未登录 · 500 JSON 兜底；lifespan 预热 / 关库</Text>
+            </Box>
+            <Box style={{ width: 568, height: 258, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '14px 22px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#0E3F8C' }}>数据表设计：SQLite 三张表（app/store.py）</Text>
+                <Box style={{ height: 10 }} />
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.5 }}><span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>sessions</span>（id, token, user_id, created_at）会话 token 落库，/api/me 校验</Text>
+                <Box style={{ height: 6 }} />
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.5 }}><span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>audit_records</span>（user_id, text, label, confidence, evidence, evidence_start, evidence_end, evidence_keyword, source, degraded, attempts, degrade_reason, published）</Text>
+                <Box style={{ height: 6 }} />
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.5 }}><span style={{ fontWeight: 'bold', color: '#1E4FA8' }}>posts</span>（user_id, text, audit_id, created_at）仅 normal 内容写入，推荐池同源</Text>
+                <Box style={{ flex: 1 }} />
+                <Text style={{ fontSize: 15.5, color: '#64748B' }}>record_publish 单事务写入审核记录与发布内容；data/*.db 不入库</Text>
+            </Box>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, right: 60, top: 675, height: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>面向校园社群的大模型推荐与内容审核平台 · 黄锴昊</Text>
+        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>04 / 16</Text>
+    </Box>
+</Slide>

@@ -1,0 +1,108 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', padding: '60px 60px', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+    <Box style={{ height: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.2 }}>工程化：63 项测试、八个里程碑标签，迭代可回溯</Text>
+        <Text style={{ fontSize: 15, color: '#1E4FA8', letterSpacing: 1.5 }}>06 / 工程质量</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D6DCE5', width: 1160 }} />
+    <Box style={{ height: 14 }} />
+    <Box style={{ height: 528, flexDirection: 'column', gap: 14 }}>
+        <Box style={{ width: 1160, height: 234, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 14, padding: '12px 24px', flexDirection: 'column' }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 10 }}>八天迭代节奏：每天一个可回溯里程碑（Git 标签 day1–day7、v1.0）</Text>
+            <Box style={{ height: 140, position: 'relative', flexDirection: 'row', gap: 8 }}>
+                <Box style={{ position: 'absolute', top: 15, left: 16, right: 16, height: 1, background: '#C9D8EE' }} />
+                <Box style={{ width: 132, alignItems: 'center', flexDirection: 'column' }}>
+                    <Box style={{ width: 30, height: 30, borderRadius: 15, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+                        <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#FFFFFF' }}>D1</Text>
+                    </Box>
+                    <Box style={{ height: 8 }} />
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#0E3F8C' }}>缺陷 + 数据</Text>
+                    <Text style={{ fontSize: 13, color: '#64748B', textAlign: 'center', lineHeight: 1.4 }}>D1–D8 修复<br />数据说明书</Text>
+                </Box>
+                <Box style={{ width: 132, alignItems: 'center', flexDirection: 'column' }}>
+                    <Box style={{ width: 30, height: 30, borderRadius: 15, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+                        <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#FFFFFF' }}>D2</Text>
+                    </Box>
+                    <Box style={{ height: 8 }} />
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#0E3F8C' }}>LR 搜索</Text>
+                    <Text style={{ fontSize: 13, color: '#64748B', textAlign: 'center', lineHeight: 1.4 }}>44 组<br />1-SE 选参</Text>
+                </Box>
+                <Box style={{ width: 132, alignItems: 'center', flexDirection: 'column' }}>
+                    <Box style={{ width: 30, height: 30, borderRadius: 15, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+                        <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#FFFFFF' }}>D3</Text>
+                    </Box>
+                    <Box style={{ height: 8 }} />
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#0E3F8C' }}>K-Means</Text>
+                    <Text style={{ fontSize: 13, color: '#64748B', textAlign: 'center', lineHeight: 1.4 }}>33 组<br />初始化稳定性</Text>
+                </Box>
+                <Box style={{ width: 132, alignItems: 'center', flexDirection: 'column' }}>
+                    <Box style={{ width: 30, height: 30, borderRadius: 15, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+                        <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#FFFFFF' }}>D4</Text>
+                    </Box>
+                    <Box style={{ height: 8 }} />
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#0E3F8C' }}>冷启动</Text>
+                    <Text style={{ fontSize: 13, color: '#64748B', textAlign: 'center', lineHeight: 1.4 }}>8 种方法<br />5 个种子</Text>
+                </Box>
+                <Box style={{ width: 132, alignItems: 'center', flexDirection: 'column' }}>
+                    <Box style={{ width: 30, height: 30, borderRadius: 15, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+                        <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#FFFFFF' }}>D5</Text>
+                    </Box>
+                    <Box style={{ height: 8 }} />
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#0E3F8C' }}>性能优化</Text>
+                    <Text style={{ fontSize: 13, color: '#64748B', textAlign: 'center', lineHeight: 1.4 }}>预热 / 缓存<br />批处理 / P95</Text>
+                </Box>
+                <Box style={{ width: 132, alignItems: 'center', flexDirection: 'column' }}>
+                    <Box style={{ width: 30, height: 30, borderRadius: 15, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+                        <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#FFFFFF' }}>D6</Text>
+                    </Box>
+                    <Box style={{ height: 8 }} />
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#0E3F8C' }}>四页面</Text>
+                    <Text style={{ fontSize: 13, color: '#64748B', textAlign: 'center', lineHeight: 1.4 }}>SQLite 落库<br />证据高亮</Text>
+                </Box>
+                <Box style={{ width: 132, alignItems: 'center', flexDirection: 'column' }}>
+                    <Box style={{ width: 30, height: 30, borderRadius: 15, background: '#1E4FA8', justifyContent: 'center', alignItems: 'center' }}>
+                        <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#FFFFFF' }}>D7</Text>
+                    </Box>
+                    <Box style={{ height: 8 }} />
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#0E3F8C' }}>健壮性</Text>
+                    <Text style={{ fontSize: 13, color: '#64748B', textAlign: 'center', lineHeight: 1.4 }}>lifespan<br />63 项测试</Text>
+                </Box>
+                <Box style={{ width: 132, alignItems: 'center', flexDirection: 'column' }}>
+                    <Box style={{ width: 30, height: 30, borderRadius: 15, background: '#0E3F8C', justifyContent: 'center', alignItems: 'center' }}>
+                        <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#FFFFFF' }}>D8</Text>
+                    </Box>
+                    <Box style={{ height: 8 }} />
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#0E3F8C' }}>交付</Text>
+                    <Text style={{ fontSize: 13, color: '#64748B', textAlign: 'center', lineHeight: 1.4 }}>报告 / PPT<br />v1.0 标签</Text>
+                </Box>
+            </Box>
+        </Box>
+        <Box style={{ height: 280, flexDirection: 'row', gap: 25 }}>
+            <Box style={{ width: 370, height: 280, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '12px 18px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 6 }}>健壮性收尾</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.52 }}>· lifespan 替换废弃 on_event：启动预热打分矩阵，关停释放 SQLite 连接</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.52 }}>· 参数校验：400 参数 / 404 用户 / 401 未登录；text 4–500 字、label 枚举、类型检查</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.52 }}>· 未预期异常统一 500 JSON，不泄露堆栈</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.52 }}>· SQLite busy_timeout=5000，4 线程并发写 40 条审核记录无错</Text>
+            </Box>
+            <Box style={{ width: 370, height: 280, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '12px 18px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 6 }}>测试与回归</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.52 }}>· 63 项单元测试：数据 6 / LR 6 / K-Means 5 / 冷启动 9 / 性能 9 / 存储 7 / 接口 8 / 页面 4 / 健壮性 9</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.52 }}>· 1600 组推荐输出（320 用户 × k 取 1/5/10/20/50）与旧实现逐字段一致</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.52 }}>· 真实 uvicorn HTTP 闭环 + 无头 Edge CDP 端到端 0 错误</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.52 }}>· 移动端 390×844 无横向溢出</Text>
+            </Box>
+            <Box style={{ width: 370, height: 280, background: '#F0F5FC', borderRadius: 14, padding: '12px 18px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 6 }}>版本与协作</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.52 }}>· 共 59 次提交（任务书要求 ≥ 40），7 个 feature 分支合并回 main</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.52 }}>· 9 个标签：baseline-v0、day1–day7、v1.0</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.52 }}>· 每缺陷独立 commit：原实现 → 依据 → 前后指标</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.52 }}>· 报告数字均可定位到脚本、随机种子与 logs / reports 输出文件</Text>
+            </Box>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, right: 60, top: 675, height: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>面向校园社群的大模型推荐与内容审核平台 · 黄锴昊</Text>
+        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>13 / 16</Text>
+    </Box>
+</Slide>

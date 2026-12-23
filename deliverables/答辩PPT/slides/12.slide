@@ -1,0 +1,57 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', padding: '60px 60px', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+    <Box style={{ height: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.2 }}>四页面闭环：先审核再发布，推荐有理由、证据可高亮</Text>
+        <Text style={{ fontSize: 15, color: '#1E4FA8', letterSpacing: 1.5 }}>06 / 界面与闭环</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D6DCE5', width: 1160 }} />
+    <Box style={{ height: 14 }} />
+    <Box style={{ height: 528, flexDirection: 'column', gap: 14 }}>
+        <Box style={{ height: 280, flexDirection: 'row', gap: 24 }}>
+            <Box style={{ width: 272, height: 280, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 12, padding: 8, flexDirection: 'column' }}>
+                <Image src="assets/ui_login.png" style={{ width: 254, height: 190, borderRadius: 6 }} />
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#0E3F8C', marginTop: 6 }}>01 登录与会话</Text>
+                <Text style={{ fontSize: 13, color: '#64748B', lineHeight: 1.35 }}>演示账号快捷填入，token 写入 localStorage 并自动恢复会话</Text>
+            </Box>
+            <Box style={{ width: 272, height: 280, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 12, padding: 8, flexDirection: 'column' }}>
+                <Image src="assets/ui_publish.png" style={{ width: 254, height: 190, borderRadius: 6 }} />
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#0E3F8C', marginTop: 6 }}>02 发布与审核</Text>
+                <Text style={{ fontSize: 13, color: '#64748B', lineHeight: 1.35 }}>被拦截广告：证据高亮 + 现场校验 text[s:e] == evidence</Text>
+            </Box>
+            <Box style={{ width: 272, height: 280, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 12, padding: 8, flexDirection: 'column' }}>
+                <Image src="assets/ui_feed.png" style={{ width: 254, height: 190, borderRadius: 6 }} />
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#0E3F8C', marginTop: 6 }}>03 推荐流</Text>
+                <Text style={{ fontSize: 13, color: '#64748B', lineHeight: 1.35 }}>Top-K 卡片：标题、分数、推荐理由与「已读完·热门兜底」徽标</Text>
+            </Box>
+            <Box style={{ width: 272, height: 280, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 12, padding: 8, flexDirection: 'column' }}>
+                <Image src="assets/ui_audit.png" style={{ width: 254, height: 190, borderRadius: 6, objectFit: 'cover' }} />
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#0E3F8C', marginTop: 6 }}>04 审核记录</Text>
+                <Text style={{ fontSize: 13, color: '#64748B', lineHeight: 1.35 }}>读取 SQLite，按标签筛选，展示证据高亮、来源与降级徽标</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 234, flexDirection: 'row', gap: 25 }}>
+            <Box style={{ width: 370, height: 234, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 14, padding: '12px 18px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 4 }}>登录与会话</Text>
+                <Text style={{ fontSize: 15, color: '#1A2230', lineHeight: 1.5 }}>· POST /api/login 校验用户，会话 token 写入 SQLite sessions 表</Text>
+                <Text style={{ fontSize: 15, color: '#1A2230', lineHeight: 1.5 }}>· 前端保存 token，刷新后 GET /api/me 自动恢复；无效 token 返回 401</Text>
+                <Text style={{ fontSize: 15, color: '#1A2230', lineHeight: 1.5 }}>· 退出登录删除会话；页面实时展示用户 / 内容 / 审核计数</Text>
+            </Box>
+            <Box style={{ width: 370, height: 234, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 14, padding: '12px 18px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 4 }}>发布与审核</Text>
+                <Text style={{ fontSize: 15, color: '#1A2230', lineHeight: 1.5 }}>· 先校验 text（4–500 字）与 user_id，再调用审核模块</Text>
+                <Text style={{ fontSize: 15, color: '#1A2230', lineHeight: 1.5 }}>· record_publish 单事务写 audit_records；仅 normal 内容同时写入 posts</Text>
+                <Text style={{ fontSize: 15, color: '#1A2230', lineHeight: 1.5 }}>· 违规拦截（published=false）不进推荐池；展示标签、置信度、来源与降级徽标</Text>
+            </Box>
+            <Box style={{ width: 370, height: 234, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 14, padding: '12px 18px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 4 }}>推荐流与审核记录</Text>
+                <Text style={{ fontSize: 15, color: '#1A2230', lineHeight: 1.5 }}>· 推荐理由来自 explain 与 reason_cache，卡片显示分数与兜底徽标</Text>
+                <Text style={{ fontSize: 15, color: '#1A2230', lineHeight: 1.5 }}>· 审核记录倒序读取，支持全部 / 正常 / 广告 / 辱骂 / 隐私筛选</Text>
+                <Text style={{ fontSize: 15, color: '#1A2230', lineHeight: 1.5 }}>· 验收：无头 Edge CDP 端到端 0 运行时错误；390×844 无横向溢出</Text>
+            </Box>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, right: 60, top: 675, height: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>面向校园社群的大模型推荐与内容审核平台 · 黄锴昊</Text>
+        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>12 / 16</Text>
+    </Box>
+</Slide>
