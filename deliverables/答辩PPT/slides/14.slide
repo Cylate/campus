@@ -1,0 +1,77 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', padding: '60px 60px', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+    <Box style={{ height: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.2 }}>可复现性：以本仓库实测为准，差异逐项说明</Text>
+        <Text style={{ fontSize: 15, color: '#1E4FA8', letterSpacing: 1.5 }}>06 / 复现与对照</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D6DCE5', width: 1160 }} />
+    <Box style={{ height: 14 }} />
+    <Box style={{ height: 528, flexDirection: 'column', gap: 14 }}>
+        <Box style={{ width: 1160, height: 372, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '10px 16px', flexDirection: 'column' }}>
+            <Box style={{ height: 40, flexDirection: 'row', alignItems: 'center', background: '#1E4FA8', borderRadius: 8, padding: '0 10px' }}>
+                <Text style={{ width: 232, fontSize: 15.5, fontWeight: 'bold', color: '#FFFFFF' }}>指标</Text>
+                <Text style={{ width: 118, fontSize: 15.5, fontWeight: 'bold', color: '#FFFFFF' }}>任务书</Text>
+                <Text style={{ width: 142, fontSize: 15.5, fontWeight: 'bold', color: '#FFFFFF' }}>baseline-v0</Text>
+                <Text style={{ width: 236, fontSize: 15.5, fontWeight: 'bold', color: '#FFFFFF' }}>本仓库实测</Text>
+                <Text style={{ width: 400, fontSize: 15.5, fontWeight: 'bold', color: '#FFFFFF' }}>差异说明</Text>
+            </Box>
+            <Box style={{ height: 50, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #E5EAF1', padding: '0 10px' }}>
+                <Text style={{ width: 232, fontSize: 15, color: '#1A2230' }}>有监督最优 Macro-F1</Text>
+                <Text style={{ width: 118, fontSize: 15, color: '#64748B' }}>0.9055</Text>
+                <Text style={{ width: 142, fontSize: 15, color: '#4A5568' }}>0.8999（NB/LR）</Text>
+                <Text style={{ width: 236, fontSize: 15, fontWeight: 'bold', color: '#0E3F8C' }}>0.8999（NB/LR）</Text>
+                <Text style={{ width: 400, fontSize: 14.5, color: '#4A5568' }}>未复现 0.9055；KNN k=3 为 0.8767，bigram 探索 0.8826 仍低</Text>
+            </Box>
+            <Box style={{ height: 50, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #E5EAF1', padding: '0 10px', background: '#F7F9FC' }}>
+                <Text style={{ width: 232, fontSize: 15, color: '#1A2230' }}>K-Means 最优 silhouette</Text>
+                <Text style={{ width: 118, fontSize: 15, color: '#64748B' }}>0.2712</Text>
+                <Text style={{ width: 142, fontSize: 15, color: '#4A5568' }}>0.1432</Text>
+                <Text style={{ width: 236, fontSize: 15, fontWeight: 'bold', color: '#0E3F8C' }}>0.1432（l2 k=2）</Text>
+                <Text style={{ width: 400, fontSize: 14.5, color: '#4A5568' }}>raw k=2 0.2627 最接近，但为活跃度分层（倍差 3.25×）</Text>
+            </Box>
+            <Box style={{ height: 50, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #E5EAF1', padding: '0 10px' }}>
+                <Text style={{ width: 232, fontSize: 15, color: '#1A2230' }}>ItemKNN P@10 / 冷启动</Text>
+                <Text style={{ width: 118, fontSize: 15, color: '#64748B' }}>0.2153 / 0.045</Text>
+                <Text style={{ width: 142, fontSize: 15, color: '#4A5568' }}>0.2153 / 0.045</Text>
+                <Text style={{ width: 236, fontSize: 15, fontWeight: 'bold', color: '#0E3F8C' }}>0.2153 / 0.045</Text>
+                <Text style={{ width: 400, fontSize: 14.5, color: '#4A5568' }}>一致（任务书、baseline-v0 与本仓库三方相同）</Text>
+            </Box>
+            <Box style={{ height: 50, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #E5EAF1', padding: '0 10px', background: '#F7F9FC' }}>
+                <Text style={{ width: 232, fontSize: 15, color: '#1A2230' }}>MF P@10</Text>
+                <Text style={{ width: 118, fontSize: 15, color: '#64748B' }}>0.1709</Text>
+                <Text style={{ width: 142, fontSize: 15, color: '#4A5568' }}>0.1659</Text>
+                <Text style={{ width: 236, fontSize: 15, fontWeight: 'bold', color: '#0E3F8C' }}>0.1781</Text>
+                <Text style={{ width: 400, fontSize: 14.5, color: '#4A5568' }}>种子与数值库 / BLAS 浮点路径差异；依赖版本已锁定</Text>
+            </Box>
+            <Box style={{ height: 50, flexDirection: 'row', alignItems: 'center', borderBottom: '1px solid #E5EAF1', padding: '0 10px' }}>
+                <Text style={{ width: 232, fontSize: 15, color: '#1A2230' }}>SocialMF P@10 / 冷启动</Text>
+                <Text style={{ width: 118, fontSize: 15, color: '#64748B' }}>0.1528 / 0.01</Text>
+                <Text style={{ width: 142, fontSize: 15, color: '#4A5568' }}>0.1569 / 0.01</Text>
+                <Text style={{ width: 236, fontSize: 15, fontWeight: 'bold', color: '#0E3F8C' }}>0.1950 / 0.03（D1 修正后）</Text>
+                <Text style={{ width: 400, fontSize: 14.5, color: '#4A5568' }}>原实现复现 0.1422 / 0.010，与任务书冷启动一致</Text>
+            </Box>
+            <Box style={{ height: 50, flexDirection: 'row', alignItems: 'center', padding: '0 10px', background: '#F7F9FC' }}>
+                <Text style={{ width: 232, fontSize: 15, color: '#1A2230' }}>审核 Acc / F1 / 证据回溯</Text>
+                <Text style={{ width: 118, fontSize: 15, color: '#64748B' }}>0.825 / 0.8091 / 96/200</Text>
+                <Text style={{ width: 142, fontSize: 15, color: '#4A5568' }}>同任务书</Text>
+                <Text style={{ width: 236, fontSize: 15, fontWeight: 'bold', color: '#0E3F8C' }}>0.920 / 0.9147 / 200/200</Text>
+                <Text style={{ width: 400, fontSize: 14.5, color: '#4A5568' }}>D3 / D4 / D8 修正；mock 为规则替身，前 200 条 texts</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 142, flexDirection: 'row', gap: 20 }}>
+            <Box style={{ width: 688, height: 142, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 14, padding: '10px 20px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 15.5, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 4 }}>一键复现（Python 3.13.14 / numpy 2.5.5 / fastapi 0.168.1 / uvicorn 0.57.0）</Text>
+                <Text style={{ fontSize: 14, color: '#1A2230', lineHeight: 1.55 }}>gen_data.py → train.py --all → 4 个实验脚本（LR / K-Means / 冷启动 / 压测）</Text>
+                <Text style={{ fontSize: 14, color: '#1A2230', lineHeight: 1.55 }}>unittest discover -s tests（63 项）→ python app/main.py → http://127.0.0.1:8000</Text>
+            </Box>
+            <Box style={{ width: 452, height: 142, background: '#F0F5FC', borderRadius: 14, padding: '10px 20px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 15.5, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 4 }}>现场复现路径</Text>
+                <Text style={{ fontSize: 14, color: '#1A2230', lineHeight: 1.5 }}>任选数字 → reports/*.md 或 logs/*.json → 对应脚本与随机种子 → 当场比对输出；完整索引见 docs/实验记录.md 第 1 节。</Text>
+            </Box>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, right: 60, top: 675, height: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>面向校园社群的大模型推荐与内容审核平台 · 黄锴昊</Text>
+        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>14 / 16</Text>
+    </Box>
+</Slide>

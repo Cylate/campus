@@ -1,0 +1,113 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', padding: '60px 60px', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+    <Box style={{ height: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.2 }}>性能优化：预热 + 四级缓存 + 批处理，P95 降 87.8%</Text>
+        <Text style={{ fontSize: 15, color: '#1E4FA8', letterSpacing: 1.5 }}>05 / 系统性能</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D6DCE5', width: 1160 }} />
+    <Box style={{ height: 14 }} />
+    <Box style={{ height: 528, flexDirection: 'row', gap: 20 }}>
+        <Box style={{ width: 660, height: 528, flexDirection: 'column', gap: 14 }}>
+            <Box style={{ width: 660, height: 240, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '10px 20px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>服务端每用户 P95（ms）：旧实现 vs 优化后</Text>
+                <Text style={{ fontSize: 13.5, color: '#64748B', marginBottom: 4 }}>legacy 复刻优化前路径，optimized 为当前 app/main.py；同机 uvicorn 环回、单客户端串行</Text>
+                <Box style={{ height: 46, flexDirection: 'row', alignItems: 'center' }}>
+                    <Box style={{ width: 150, flexDirection: 'column' }}>
+                        <Text style={{ fontSize: 17.5, fontWeight: 'bold', color: '#1A2230' }}>未命中（冷缓存）</Text>
+                        <Text style={{ fontSize: 13, color: '#64748B' }}>82 key × 3 轮 = 246 次</Text>
+                    </Box>
+                    <Box style={{ width: 300, flexDirection: 'column', gap: 4 }}>
+                        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                            <Box style={{ width: 293, height: 12, background: '#B9C4D2', borderRadius: 3 }} />
+                            <Text style={{ fontSize: 14.5, color: '#4A5568' }}>1.711</Text>
+                        </Box>
+                        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                            <Box style={{ width: 36, height: 14, background: '#1E4FA8', borderRadius: 3 }} />
+                            <Text style={{ fontSize: 14.5, fontWeight: 'bold', color: '#0E3F8C' }}>0.208</Text>
+                        </Box>
+                    </Box>
+                    <Box style={{ flex: 1, alignItems: 'flex-end' }}>
+                        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0E3F8C' }}>8.23×</Text>
+                    </Box>
+                </Box>
+                <Box style={{ height: 46, flexDirection: 'row', alignItems: 'center' }}>
+                    <Box style={{ width: 150, flexDirection: 'column' }}>
+                        <Text style={{ fontSize: 17.5, fontWeight: 'bold', color: '#1A2230' }}>命中（热缓存）</Text>
+                        <Text style={{ fontSize: 13, color: '#64748B' }}>同 82 key × 400 次</Text>
+                    </Box>
+                    <Box style={{ width: 300, flexDirection: 'column', gap: 4 }}>
+                        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                            <Box style={{ width: 16, height: 12, background: '#B9C4D2', borderRadius: 3 }} />
+                            <Text style={{ fontSize: 14.5, color: '#4A5568' }}>0.094</Text>
+                        </Box>
+                        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                            <Box style={{ width: 5, height: 14, background: '#1E4FA8', borderRadius: 2 }} />
+                            <Text style={{ fontSize: 14.5, fontWeight: 'bold', color: '#0E3F8C' }}>0.013</Text>
+                        </Box>
+                    </Box>
+                    <Box style={{ flex: 1, alignItems: 'flex-end' }}>
+                        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#0E3F8C' }}>7.23×</Text>
+                    </Box>
+                </Box>
+                <Box style={{ flex: 1 }} />
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.4 }}>批处理 1200 人次：总耗时 2706.8 → 227.2 ms（11.92×），HTTP 1200 → 60 次，均摊 2.256 → 0.189 ms（−91.6%）</Text>
+            </Box>
+            <Box style={{ width: 660, height: 274, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '10px 20px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 6 }}>未命中路径服务端 P95 的耗时构成（按阶段归一）</Text>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                    <Text style={{ width: 86, fontSize: 14, color: '#64748B' }}>旧 1.711 ms</Text>
+                    <Box style={{ width: 490, height: 28, flexDirection: 'row' }}>
+                        <Box style={{ width: 399, height: 28, background: '#0E3F8C', justifyContent: 'center', paddingLeft: 10 }}>
+                            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#FFFFFF' }}>score 1.445（81.5%）</Text>
+                        </Box>
+                        <Box style={{ width: 43, height: 28, background: '#3D7BD9' }} />
+                        <Box style={{ width: 23, height: 28, background: '#8FB3E6' }} />
+                        <Box style={{ width: 21, height: 28, background: '#FFC107' }} />
+                        <Box style={{ width: 4, height: 28, background: '#CBD5E1' }} />
+                    </Box>
+                </Box>
+                <Text style={{ fontSize: 13.5, color: '#64748B', marginTop: 4, marginBottom: 10 }}>其他阶段：explain 0.156 · rank 0.082 · serialize 0.078 · lookup 0.006 ms</Text>
+                <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                    <Text style={{ width: 86, fontSize: 14, color: '#64748B' }}>新 0.208 ms</Text>
+                    <Box style={{ width: 490, height: 28, flexDirection: 'row' }}>
+                        <Box style={{ width: 198, height: 28, background: '#3D7BD9', justifyContent: 'center' }}>
+                            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#FFFFFF' }}>explain 0.096</Text>
+                        </Box>
+                        <Box style={{ width: 155, height: 28, background: '#FFC107', justifyContent: 'center' }}>
+                            <Text style={{ fontSize: 13.5, fontWeight: 'bold', color: '#1A2230' }}>serialize 0.075</Text>
+                        </Box>
+                        <Box style={{ width: 91, height: 28, background: '#8FB3E6', justifyContent: 'center' }}>
+                            <Text style={{ fontSize: 13.5, fontWeight: 'bold', color: '#1A2230' }}>rank 0.044</Text>
+                        </Box>
+                        <Box style={{ width: 29, height: 28, background: '#CBD5E1' }} />
+                        <Box style={{ width: 17, height: 28, background: '#E5EAF1' }} />
+                    </Box>
+                </Box>
+                <Text style={{ fontSize: 13.5, color: '#64748B', marginTop: 4 }}>蓝色系：score / explain / rank；黄色：serialize（旧实现 json.dumps 占 88.3% 命中耗时）；灰色：lookup 与路由开销</Text>
+                <Box style={{ flex: 1 }} />
+                <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.4 }}>说明：各阶段 P95 不可直接相加，条形按阶段 P95 之和归一；优化后 score 阶段归零（矩阵已预热），命中路径 serialize 归零（bytes_cache）。</Text>
+            </Box>
+        </Box>
+        <Box style={{ width: 480, height: 528, flexDirection: 'column', gap: 14 }}>
+            <Box style={{ width: 480, height: 240, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 14, padding: '12px 20px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 6 }}>改造四件事</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.5 }}>· 启动预热：一次性算全量打分矩阵 S、逐用户 ranking、热度序 pop_order</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.5 }}>· 四级缓存：候选 / 理由 / payload / 响应字节（命中零序列化）</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.5 }}>· 批处理：POST /api/recommend_batch，最多 100 用户/批，去重并共享缓存</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.5 }}>· 可观测：GET /api/perf 分阶段计时，POST /api/cache/clear 重置</Text>
+            </Box>
+            <Box style={{ width: 480, height: 130, background: '#F0F5FC', borderRadius: 14, padding: '12px 20px', flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Text style={{ fontSize: 44, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.1 }}>8.23×</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.45, flex: 1 }}>未命中服务端 P95：1.711 → 0.208 ms（−87.8%），评分阶段从 1.445 ms 降到 0</Text>
+            </Box>
+            <Box style={{ width: 480, height: 130, background: '#F0F5FC', borderRadius: 14, padding: '12px 20px', flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.1 }}>11.92×</Text>
+                <Text style={{ fontSize: 15.5, color: '#1A2230', lineHeight: 1.45, flex: 1 }}>批处理总耗时 2706.8 → 227.2 ms；1600 组推荐输出与旧实现逐字段一致</Text>
+            </Box>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, right: 60, top: 675, height: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>面向校园社群的大模型推荐与内容审核平台 · 黄锴昊</Text>
+        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>11 / 16</Text>
+    </Box>
+</Slide>

@@ -1,0 +1,71 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', padding: '60px 60px', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+    <Box style={{ height: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.2 }}>超参实验 2：最高 silhouette 是活跃度分层</Text>
+        <Text style={{ fontSize: 15, color: '#1E4FA8', letterSpacing: 1.5 }}>04 / 超参数实验</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D6DCE5', width: 1160 }} />
+    <Box style={{ height: 14 }} />
+    <Box style={{ height: 528, flexDirection: 'column', gap: 14 }}>
+        <Box style={{ height: 250, flexDirection: 'row', gap: 20 }}>
+            <Box style={{ width: 664, height: 250, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '12px 20px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 8 }}>raw k=2（全局最高）与 l2 k=2（最终选用）对比</Text>
+                <Box style={{ flexDirection: 'row', gap: 26 }}>
+                    <Box style={{ width: 300, flexDirection: 'column' }}>
+                        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#64748B' }}>raw · 0/1 交互矩阵</Text>
+                        <Text style={{ fontSize: 38, fontWeight: 'bold', color: '#1A2230', lineHeight: 1.15 }}>0.2627</Text>
+                        <Box style={{ width: 260, height: 8, background: '#E5EAF1', borderRadius: 4, marginBottom: 8 }}>
+                            <Box style={{ width: 228, height: 8, background: '#64748B', borderRadius: 4 }} />
+                        </Box>
+                        <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.5 }}>簇规模 [249, 71]</Text>
+                        <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.5 }}>人均交互 11.02 / 35.86</Text>
+                        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#D9534F', lineHeight: 1.5 }}>活跃度倍差 3.25×（分层）</Text>
+                    </Box>
+                    <Box style={{ width: 300, flexDirection: 'column' }}>
+                        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8' }}>l2 · 每行 L2 归一化</Text>
+                        <Text style={{ fontSize: 38, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.15 }}>0.1433</Text>
+                        <Box style={{ width: 260, height: 8, background: '#E5EAF1', borderRadius: 4, marginBottom: 8 }}>
+                            <Box style={{ width: 124, height: 8, background: '#1E4FA8', borderRadius: 4 }} />
+                        </Box>
+                        <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.5 }}>簇规模 [168, 152] · 最均衡</Text>
+                        <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.5 }}>人均交互 17.76 / 15.17</Text>
+                        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8', lineHeight: 1.5 }}>活跃度倍差 1.17×（兴趣）</Text>
+                    </Box>
+                </Box>
+            </Box>
+            <Box style={{ width: 476, height: 250, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 14, padding: '12px 20px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 8 }}>搜索设计：33 组 × 5 次初始化</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 网格 18 组：k=2..10 × raw/l2，iters=100</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 随机 15 组：seed=2027，iters 取 25 / 50 / 100</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 每组 5 个初始化种子 [42..46]，取惯性最小为代表</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 指标：silhouette / inertia / 簇规模 / 簇内人均交互</Text>
+                <Text style={{ fontSize: 16, color: '#1A2230', lineHeight: 1.55 }}>· 随机复现：R07 = raw k=2 0.2627；R01/R14 = l2 k=2 0.1433</Text>
+            </Box>
+        </Box>
+        <Box style={{ height: 264, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '12px 24px', flexDirection: 'column' }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 10 }}>为什么最终不选 silhouette 最高的 0.2627？</Text>
+            <Box style={{ flexDirection: 'row', gap: 26 }}>
+                <Box style={{ flex: 1, flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8', marginBottom: 4 }}>01 · raw 距离被活跃度主导</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5 }}>0/1 向量模长随交互条数增长，欧氏距离先按活跃度分层：两簇 249 vs 71 人，人均交互 11.02 vs 35.86（3.25×），只知道“轻度 / 重度”。</Text>
+                </Box>
+                <Box style={{ flex: 1, flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8', marginBottom: 4 }}>02 · l2 距离反映兴趣方向</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5 }}>行归一化去掉模长，距离变成兴趣分布夹角：k=2 簇规模 168 / 152，人均交互 17.76 / 15.17（1.17×），是 l2 网格中最高的一组。</Text>
+                </Box>
+                <Box style={{ flex: 1, flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8', marginBottom: 4 }}>03 · 稳定性与口径对照</Text>
+                    <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.5 }}>raw k=3 对初始化敏感（5 种子 0.1420–0.2141，std 0.0388）；l2 k=2 的 std 仅 0.0001。基线 0.1432 / 205.1 可复现，任务书 0.2712 未复现。</Text>
+                </Box>
+            </Box>
+            <Box style={{ flex: 1 }} />
+            <Box style={{ height: 38, background: '#F0F5FC', borderRadius: 8, padding: '0 14px', flexDirection: 'row', alignItems: 'center' }}>
+                <Text style={{ fontSize: 16.5, color: '#0E3F8C' }}>选用：l2 特征 · k=2 · iters=100 · n_init=5；代表模型取惯性最小者（seed=45，inertia 205.1）</Text>
+            </Box>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, right: 60, top: 675, height: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>面向校园社群的大模型推荐与内容审核平台 · 黄锴昊</Text>
+        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>08 / 16</Text>
+    </Box>
+</Slide>

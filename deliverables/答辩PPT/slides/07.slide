@@ -1,0 +1,45 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', padding: '60px 60px', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+    <Box style={{ height: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.2 }}>超参实验 1：LR 默认学习率发散，选参看 1-SE</Text>
+        <Text style={{ fontSize: 15, color: '#1E4FA8', letterSpacing: 1.5 }}>04 / 超参数实验</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D6DCE5', width: 1160 }} />
+    <Box style={{ height: 14 }} />
+    <Box style={{ height: 528, flexDirection: 'row', gap: 20 }}>
+        <Box style={{ width: 664, height: 528, flexDirection: 'column', gap: 14 }}>
+            <Box style={{ width: 664, height: 402, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '10px 14px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 4 }}>5 折平均训练损失（对数刻度，seed=20260101）</Text>
+                <Image src="assets/chart_lr.png" style={{ width: 634, height: 337 }} />
+            </Box>
+            <Box style={{ width: 664, height: 112, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 14, padding: '10px 20px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 4 }}>搜索设计</Text>
+                <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.5 }}>44 组 = 网格 6 lr × 4 l2（24 组）+ 随机 20 组（seed=2026）；每组 5 折分层 CV</Text>
+                <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.5 }}>收敛稳定 27 组 · 振荡 17 组（CV 均值 0.7583–0.8987）；记录逐轮平均损失曲线</Text>
+            </Box>
+        </Box>
+        <Box style={{ width: 476, height: 528, flexDirection: 'column', gap: 12 }}>
+            <Box style={{ width: 476, height: 114, background: '#F0F5FC', borderRadius: 14, padding: '10px 20px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 15.5, color: '#4A5568' }}>5 折 CV 最优平台（Macro-F1）</Text>
+                <Text style={{ fontSize: 44, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.12 }}>0.9086</Text>
+                <Text style={{ fontSize: 15.5, color: '#4A5568' }}>± 0.0122，19 组并列（网格 8 + 随机 11）</Text>
+            </Box>
+            <Box style={{ width: 476, height: 126, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '10px 20px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 4 }}>默认学习率在发散区</Text>
+                <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.42 }}>梯度按样本求和未平均：lr=0.2 末轮损失 40.7（G19 为 63.8）；仅 lr 不超过 0.01 单调收敛。</Text>
+            </Box>
+            <Box style={{ width: 476, height: 130, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '10px 20px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 4 }}>1-SE 选参：R20 同分且省一半轮数</Text>
+                <Text style={{ fontSize: 17.5, color: '#1A2230', lineHeight: 1.4 }}>阈值 0.9086 − SE = 0.9031，候选 22 组 → 尾段稳定 15 组 → 取成本最低：lr=0.0027、l2=0.001454、epochs=200。</Text>
+            </Box>
+            <Box style={{ width: 476, height: 122, background: '#F0F5FC', borderRadius: 14, padding: '10px 20px', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 6 }}>同划分留出对照（seed=7）</Text>
+                <Text style={{ fontSize: 20, color: '#1A2230', lineHeight: 1.4 }}>默认参数 <span style={{ fontWeight: 'bold', color: '#64748B' }}>0.8275</span> → 选用 <span style={{ fontWeight: 'bold', color: '#0E3F8C' }}>0.8999</span>（+0.0724，与 NB 持平）</Text>
+            </Box>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, right: 60, top: 675, height: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>面向校园社群的大模型推荐与内容审核平台 · 黄锴昊</Text>
+        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>07 / 16</Text>
+    </Box>
+</Slide>

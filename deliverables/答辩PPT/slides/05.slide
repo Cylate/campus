@@ -1,0 +1,81 @@
+<Slide style={{ width: 1280, height: 720, background: '#FFFFFF', fontFamily: 'Arial', eaFontFamily: 'Microsoft YaHei', padding: '60px 60px', flexDirection: 'column' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 8, background: '#1E4FA8' }} />
+    <Box style={{ height: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.2 }}>数据底座：合成数据可复现，口径先对齐</Text>
+        <Text style={{ fontSize: 15, color: '#1E4FA8', letterSpacing: 1.5 }}>02 / 数据与特征</Text>
+    </Box>
+    <Box style={{ height: 1, background: '#D6DCE5', width: 1160 }} />
+    <Box style={{ height: 14 }} />
+    <Box style={{ height: 528, flexDirection: 'column', gap: 14 }}>
+        <Box style={{ height: 454, flexDirection: 'row', gap: 16 }}>
+            <Box style={{ width: 580, height: 454, flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
+                <Box style={{ width: 283, height: 220, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 14, padding: '14px 16px', flexDirection: 'column' }}>
+                    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8' }}>D1</Text>
+                        <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#0E3F8C' }}>交互数据</Text>
+                    </Box>
+                    <Box style={{ height: 10 }} />
+                    <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>5290 条 · 密度 0.2755</Text>
+                    <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>噪声 264（4.99%）</Text>
+                    <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>点击 3987 / 收藏 1303</Text>
+                    <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>人均 16.5 条 · 冷用户 10 人</Text>
+                </Box>
+                <Box style={{ width: 283, height: 220, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 14, padding: '14px 16px', flexDirection: 'column' }}>
+                    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8' }}>D2</Text>
+                        <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#0E3F8C' }}>文本语料</Text>
+                    </Box>
+                    <Box style={{ height: 10 }} />
+                    <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>900 条 · 四类标签</Text>
+                    <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>normal 400 / ad 190</Text>
+                    <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>abuse 170 / privacy 140</Text>
+                    <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>groupB 76（8.44%）</Text>
+                </Box>
+                <Box style={{ width: 283, height: 220, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 14, padding: '14px 16px', flexDirection: 'column' }}>
+                    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8' }}>D3</Text>
+                        <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#0E3F8C' }}>社交关系</Text>
+                    </Box>
+                    <Box style={{ height: 10 }} />
+                    <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>971 条带权无向边</Text>
+                    <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>320 用户均有边 · 0 孤立</Text>
+                    <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>平均度 6.07</Text>
+                    <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>权重 0.3–0.999（均值 0.646）</Text>
+                </Box>
+                <Box style={{ width: 283, height: 220, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 14, padding: '14px 16px', flexDirection: 'column' }}>
+                    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                        <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1E4FA8' }}>D4</Text>
+                        <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#0E3F8C' }}>情境特征</Text>
+                    </Box>
+                    <Box style={{ height: 10 }} />
+                    <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>5290 行 · 与 D1 对齐</Text>
+                    <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>web 2046 / ios 1799</Text>
+                    <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>android 1445 · 晚间 25.2%</Text>
+                    <Text style={{ fontSize: 17, color: '#1A2230', lineHeight: 1.55 }}>字段 is_evening（D6）</Text>
+                </Box>
+            </Box>
+            <Box style={{ width: 564, height: 454, flexDirection: 'column', gap: 14 }}>
+                <Box style={{ width: 564, height: 220, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '12px 22px', flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 6 }}>标注口径与一致性</Text>
+                    <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.5 }}>· groupA 824 条为第一标注组；groupB 76 条（8.44%）为跨类模板噪声</Text>
+                    <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.5 }}>· 设计口径一致率 = 1 − 8.44% = 91.56%</Text>
+                    <Text style={{ fontSize: 15, color: '#64748B', lineHeight: 1.45, marginTop: 4 }}>规则参照一致率 91.56%：ad 91.05% · abuse 90.0% · normal 92.25% · privacy 92.14%</Text>
+                </Box>
+                <Box style={{ width: 564, height: 220, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 14, padding: '12px 22px', flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#0E3F8C', marginBottom: 6 }}>特征口径修正（D6 / D7）</Text>
+                    <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.5 }}>· D6：is_weekend（hour≥18）→ is_evening，仅 context.csv 重写</Text>
+                    <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.5 }}>· D7：注释“词袋 + 二元特征” → 对齐 unigram 字符词频实现</Text>
+                    <Text style={{ fontSize: 16.5, color: '#1A2230', lineHeight: 1.5 }}>· bigram 探索：KNN k=3 0.8711→0.8826，仍低于 NB 0.8999</Text>
+                    <Text style={{ fontSize: 15, color: '#64748B', lineHeight: 1.45, marginTop: 4 }}>结论：保留实现、修正注释，探索对比写入报告</Text>
+                </Box>
+            </Box>
+        </Box>
+        <Box style={{ height: 60, background: '#F0F5FC', borderRadius: 14, padding: '0 24px', flexDirection: 'row', alignItems: 'center' }}>
+            <Text style={{ fontSize: 19, color: '#0E3F8C', lineHeight: 1.4 }}>合成数据均由 <span style={{ fontWeight: 'bold' }}>gen_data.py --seed 20260101</span> 生成；噪声与标注来源写入 reports/data_manifest.md，未使用公开数据集</Text>
+        </Box>
+    </Box>
+    <Box style={{ position: 'absolute', left: 60, right: 60, top: 675, height: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ fontSize: 14, color: '#64748B' }}>面向校园社群的大模型推荐与内容审核平台 · 黄锴昊</Text>
+        <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1E4FA8' }}>05 / 16</Text>
+    </Box>
+</Slide>
